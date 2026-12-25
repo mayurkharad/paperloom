@@ -100,6 +100,8 @@ npm run dev
 
 On Windows, keep the project in a folder with a short path. The installer tool fails when paths grow longer than about 260 characters.
 
+To publish a new version, change `version` in `package.json`, write `docs/releases/v<version>.md`, and run the **Build** workflow on GitHub with the release box ticked. It tests and packages the app on Windows and macOS, then puts both downloads on the releases page.
+
 ### How it fits together
 
 ```
