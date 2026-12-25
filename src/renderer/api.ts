@@ -55,6 +55,8 @@ export type OutFile = {
   size: number;
   from?: string;
   note?: string;
+  /** On a phone: the folder's name for people, such as Downloads/Paperloom. */
+  place?: string;
   folder?: boolean;
 };
 export type Result = {

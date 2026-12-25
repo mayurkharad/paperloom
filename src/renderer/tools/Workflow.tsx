@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, FolderOpen, Plus, Save, Trash2, X } from 'lucide-react';
+import { PHONE } from '../../shared/phone';
 import { IMAGES, PDF, SHEETS, SLIDES, toolById, WORD, type ToolId } from '../../shared/tools';
 import { call, uid, type Step, type Workflow } from '../api';
 import { useApp, useCommand } from '../context';
@@ -35,7 +36,7 @@ import {
 } from './options';
 import { SCREENS } from './screens';
 
-const ACCEPT = [...PDF, ...WORD, ...SLIDES, ...SHEETS, ...IMAGES];
+const ACCEPT = PHONE ? [...PDF, ...IMAGES] : [...PDF, ...WORD, ...SLIDES, ...SHEETS, ...IMAGES];
 const STEPS: ToolId[] = [
   'merge',
   'split',
@@ -380,7 +381,10 @@ export function WorkflowPage({
                 <button type="button" className="flowdrop" onClick={pick}>
                   <FolderOpen size={22} />
                   Choose files
-                  <small>PDF, Word, PowerPoint, Excel or images. Everything is turned into PDF first.</small>
+                  <small>
+                    {PHONE ? 'PDFs or images.' : 'PDF, Word, PowerPoint, Excel or images.'} Everything is
+                    turned into PDF first.
+                  </small>
                 </button>
               )}
             </div>

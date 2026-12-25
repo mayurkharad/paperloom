@@ -1,3 +1,4 @@
+import { hint } from '../../shared/phone';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Crop as CropIcon, Redo2, Scan, Search, Trash2, Undo2, Wand2, X } from 'lucide-react';
 import { engine, plural, uid } from '../api';
@@ -362,7 +363,7 @@ function RedactLayer({
           type="button"
           key={a.id}
           className="rmark"
-          title="Click to unmark"
+          title={hint('Click to unmark')}
           aria-label={`Unmark ${a.term ?? 'area'}`}
           style={{
             left: a.rect[0] * z,
@@ -813,7 +814,9 @@ export function Forms({ c }: { c: Ctx }) {
             )}
             {mode === 'fill' ? (
               <>
-                <p className="tip">Click a field on the page and type. Tab moves to the next one.</p>
+                <p className="tip">
+                  {hint('Click a field on the page and type. Tab moves to the next one.')}
+                </p>
                 <p className="stat">
                   {plural(fill.length, 'field')}
                   {left.length ? `, ${left.length} required still empty` : ''}

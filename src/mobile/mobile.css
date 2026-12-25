@@ -1,1 +1,564 @@
-/* phone layout */
+/* What changes on a phone. Loaded after the shared styles, and only in the Android app. */
+body {
+  font-size: 15px;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button {
+  touch-action: manipulation;
+}
+.btn {
+  min-height: 42px;
+  padding-inline: 16px;
+}
+.btn.big {
+  min-height: 50px;
+}
+.ib {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+input:not([type='range']):not([type='checkbox']):not([type='color']),
+.select select {
+  min-height: 44px;
+  font-size: 16px;
+}
+.seg button {
+  min-height: 40px;
+}
+.toggle {
+  min-height: 40px;
+  align-items: center;
+}
+.sw {
+  width: 34px;
+  height: 34px;
+}
+/* nothing hovers under a finger, so controls are always visible */
+.fact,
+.pmark,
+.recent .ib {
+  opacity: 1;
+}
+.pacts {
+  display: none;
+}
+
+/* top bar */
+.bar {
+  height: 56px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.bar > svg {
+  margin-left: 8px;
+}
+.bar > b {
+  font-size: 18px;
+  font-weight: 640;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 4px;
+}
+.bar > .barname {
+  font-size: 20px;
+  letter-spacing: -0.015em;
+}
+.barcount {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-weight: 650;
+  font-size: 13px;
+  position: relative;
+}
+.barcount::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 2px solid var(--soft);
+  border-radius: 6px;
+}
+.openlist li {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+}
+.openlist li.on {
+  background: var(--wash);
+}
+.openlist li > button:first-child {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 12px;
+}
+.openlist span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* home */
+.home {
+  display: block;
+  overflow: hidden auto;
+  padding: 16px 16px 32px;
+}
+.home > * {
+  max-width: 1100px;
+  margin-inline: auto;
+}
+.quickacts {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 10px;
+}
+.quickacts .btn {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+.find {
+  max-width: 1100px;
+  margin-top: 14px;
+}
+.find svg {
+  top: 15px;
+}
+.find > .ib {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+}
+.find > .ib svg {
+  position: static;
+}
+.find input {
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--paper);
+}
+.home section {
+  padding-top: 22px;
+}
+.home h2 {
+  font-size: 16px;
+  margin-bottom: 11px;
+}
+.lastfiles header {
+  display: flex;
+  justify-content: space-between;
+}
+.lastfiles .link {
+  padding: 0 4px 11px 16px;
+}
+.lastfiles ul {
+  display: flex;
+  gap: 10px;
+  overflow: auto hidden;
+  margin-inline: -16px;
+  padding: 0 16px 4px;
+  scrollbar-width: none;
+}
+.lastfiles li {
+  flex: none;
+  width: 116px;
+}
+.lastfiles li button {
+  width: 100%;
+}
+.lastfiles li button > span {
+  height: 124px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--raise);
+  border: 1px solid var(--line);
+  margin-bottom: 7px;
+}
+.lastfiles b,
+.lastfiles small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.lastfiles b {
+  font-weight: 560;
+}
+.lastfiles small {
+  color: var(--soft);
+}
+.groups2 {
+  display: flex;
+  gap: 8px;
+  overflow: auto hidden;
+  margin: 22px -16px 0;
+  padding: 0 16px;
+  max-width: none;
+  scrollbar-width: none;
+}
+.groups2 button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--soft);
+  font-weight: 560;
+}
+.groups2 .on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--onaccent);
+}
+.tiles {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.find + .tiles {
+  padding-top: 16px;
+}
+.tile {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px;
+  border-radius: 16px;
+}
+.tile:hover {
+  border-color: var(--line);
+  box-shadow: none;
+}
+.tile:active {
+  background: var(--wash);
+}
+
+/* tool pages: the document on top, options below, the main button always in reach */
+.start {
+  padding: 24px 16px;
+}
+.start header p {
+  font-size: 15px;
+}
+.tray {
+  min-height: 210px;
+}
+@media (max-width: 719px) {
+  .frame {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .work {
+    flex: 1;
+  }
+  .panel {
+    flex: none;
+    max-height: 56%;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -4px 20px rgb(20 44 72 / 0.08);
+  }
+  .shut .pbody {
+    display: none;
+  }
+}
+.phandle {
+  min-height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  font-weight: 620;
+}
+.phandle svg {
+  color: var(--soft);
+  transition: rotate var(--t);
+}
+.shut .phandle svg {
+  rotate: 180deg;
+}
+.phead {
+  display: none;
+}
+.pbody {
+  padding: 4px 18px 18px;
+}
+.pbody:empty {
+  display: none;
+}
+.pfoot {
+  padding: 10px 16px 12px;
+  gap: 6px;
+  border-top: 0;
+}
+.go {
+  min-height: 50px;
+  border-radius: 14px;
+}
+.why:empty {
+  display: none;
+}
+.fgrid {
+  padding: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+}
+.fcard {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 84px;
+  padding: 10px 6px 10px 12px;
+  text-align: left;
+}
+.fcard .fview {
+  grid-row: 1 / 3;
+  height: 64px;
+  margin: 0;
+}
+.fcard > b {
+  align-self: end;
+}
+.fcard > small {
+  grid-column: 2;
+  align-self: start;
+}
+.fcard .fact {
+  position: static;
+  grid-area: 1 / 3 / 3 / 4;
+  box-shadow: none;
+  background: none;
+}
+.fcard .fact .ib {
+  width: 38px;
+}
+.fcard:has(.lockcard) {
+  display: flex;
+}
+.ford {
+  left: 6px;
+  top: 6px;
+}
+.fadd {
+  min-height: 60px;
+  flex-direction: row;
+  justify-content: center;
+}
+.pgrid {
+  padding: 18px 14px;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 18px 12px;
+  justify-items: center;
+}
+.pcard .pthumb {
+  zoom: 0.68;
+}
+.center,
+.zone {
+  padding: 18px;
+}
+.done {
+  padding: 18px 14px;
+}
+.dacts {
+  flex-wrap: wrap;
+}
+.dacts .btn {
+  flex: 1 1 40%;
+}
+.dnext > div {
+  grid-template-columns: 1fr 1fr;
+}
+.toasts {
+  bottom: 92px;
+}
+
+/* menus and dialogs rise from the bottom edge */
+.pop,
+.pop.right {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: auto;
+  max-width: none;
+  max-height: 72vh;
+  overflow: auto;
+  border-radius: 20px 20px 0 0;
+  padding: 12px 10px 18px;
+  box-shadow: 0 0 0 100vmax rgb(8 20 34 / 0.42);
+  z-index: 60;
+}
+.mi {
+  min-height: 48px;
+  font-size: 16px;
+  gap: 13px;
+}
+.toolmenu {
+  width: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+}
+.toolmenu .mi {
+  font-size: 14.5px;
+}
+.modal,
+.modal.wide {
+  width: 100%;
+  max-width: 620px;
+  max-height: 86vh;
+  margin: auto auto 0;
+  border-radius: 20px 20px 0 0;
+}
+.dlg footer .btn {
+  flex: 1;
+}
+.dlg footer .grow {
+  display: none;
+}
+
+/* reading */
+.vbar,
+.ebar {
+  height: 50px;
+}
+.vbar .pagebox {
+  padding-left: 6px;
+}
+.pagebox input {
+  min-height: 34px !important;
+  width: 48px;
+}
+.vdock {
+  flex: none;
+  display: flex;
+  justify-content: space-around;
+  padding: 5px 8px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+.vdock > .btn,
+.vdock > .menu > .btn {
+  min-height: 46px;
+  gap: 8px;
+}
+.vside {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(280px, 82%);
+  z-index: 20;
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+.vmain {
+  position: relative;
+}
+.sidetabs button {
+  min-height: 42px;
+}
+.findbar {
+  left: 8px;
+  right: 8px;
+  width: auto;
+}
+.findbar input {
+  flex: 1;
+  min-width: 0;
+}
+.pdfViewer .textLayer {
+  user-select: text;
+}
+
+/* drawing on a page */
+.column {
+  padding: 14px 12px 74px;
+}
+.layer:not(.m-select):not(.m-text):not(.m-place),
+.ink [data-el],
+.selbox,
+.selbox *,
+.corners button {
+  touch-action: none;
+}
+.hd {
+  width: 17px;
+  height: 17px;
+  margin: -8.5px;
+  border-radius: 50%;
+}
+.ebar {
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.ebar > * {
+  flex: none;
+}
+.ehint {
+  display: none;
+}
+
+/* settings */
+.settings {
+  padding: 6px 18px 32px;
+}
+
+/* two fingers zoom, so the floating bar only says which page this is */
+.stackbar {
+  padding: 2px 6px;
+  bottom: 10px;
+}
+.stackbar > :not(.pagebox) {
+  display: none;
+}
+.stackbar:not(:has(.pagebox)),
+.sideby .stackbar {
+  display: none;
+}
+.stackbar .pagebox input {
+  min-height: 30px !important;
+}
+.ebar {
+  padding-right: 34px;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+}
+.sources {
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+}
+.sources button {
+  min-width: 0;
+}
+.zcard,
+.zcard.wide {
+  width: 100%;
+  padding: 26px 16px;
+}
+.settings .seg {
+  width: 100%;
+}
+.about svg {
+  flex: none;
+}
+
+.rot {
+  top: -44px;
+}

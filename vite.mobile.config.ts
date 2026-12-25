@@ -19,6 +19,8 @@ const TWINS: Record<string, string> = {
   './chromium.ts': 'print.ts',
   './store.ts': 'store.ts',
 };
+/** Screens that look different on a phone. */
+const SCREENS = ['./Home', './TabBar', './SettingsPage'];
 const swap = (): Plugin => ({
   name: 'phone-versions',
   enforce: 'pre',
@@ -26,6 +28,7 @@ const swap = (): Plugin => ({
     const from = path.basename(path.dirname(importer?.split('?')[0] ?? ''));
     if (SHIMS[source]) return mobile(SHIMS[source]);
     if (from === 'main' && TWINS[source]) return mobile(TWINS[source]);
+    if (from === 'renderer' && SCREENS.includes(source)) return mobile(`${source.slice(2)}.tsx`);
     if (from === 'engine' && source === './load.ts') return mobile('load.ts');
     if (source.endsWith('?wrapped')) {
       const r = await this.resolve(source.replace('?wrapped', ''), importer, { skipSelf: true });
@@ -57,6 +60,7 @@ const extraFiles: Plugin = {
 
 export default defineConfig({
   root: 'src/mobile',
+  define: { __PHONE__: true },
   base: '/',
   plugins: [swap(), react(), extraFiles],
   resolve: {

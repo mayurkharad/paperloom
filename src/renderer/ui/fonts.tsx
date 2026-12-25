@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
+import { PHONE } from '../../shared/phone';
 import { Select } from './kit';
 
-const BASE = [
-  'Arial',
-  'Calibri',
-  'Cambria',
-  'Courier New',
-  'Georgia',
-  'Tahoma',
-  'Times New Roman',
-  'Trebuchet MS',
-  'Verdana',
-];
+// Android draws the first of these with its own look-alikes, and has no others to offer
+const BASE = PHONE
+  ? ['Arial', 'Times New Roman', 'Courier New']
+  : [
+      'Arial',
+      'Calibri',
+      'Cambria',
+      'Courier New',
+      'Georgia',
+      'Tahoma',
+      'Times New Roman',
+      'Trebuchet MS',
+      'Verdana',
+    ];
 let found: string[] | null = null;
 /** Every font on this computer, so edits can match the original. */
 export function FontPick({ value, onChange }: { value: string; onChange: (f: string) => void }) {

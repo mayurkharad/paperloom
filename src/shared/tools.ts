@@ -1,3 +1,5 @@
+import { PHONE } from './phone.ts';
+
 /** The groups on the home screen. */
 export type Category = 'to' | 'from' | 'pages' | 'mark' | 'care' | 'guard' | 'read';
 export type ToolId =
@@ -75,7 +77,7 @@ export const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'read', name: 'Review' },
 ];
 
-export const TOOLS: Tool[] = [
+const EVERY: Tool[] = [
   {
     id: 'merge',
     name: 'Merge PDF',
@@ -291,7 +293,7 @@ export const TOOLS: Tool[] = [
   {
     id: 'scan',
     name: 'Scan to PDF',
-    blurb: 'Use your phone, webcam or photos',
+    blurb: PHONE ? 'Use your camera or photos' : 'Use your phone, webcam or photos',
     cat: 'to',
     accept: IMAGES,
     multi: true,
@@ -409,6 +411,9 @@ export const TOOLS: Tool[] = [
     words: 'pdf pdfa archive iso standard convert',
   },
 ];
+/** Turning Office files into PDF needs more memory than a phone gives one app. */
+const HEAVY = ['word-to-pdf', 'ppt-to-pdf', 'excel-to-pdf'];
+export const TOOLS = PHONE ? EVERY.filter((t) => !HEAVY.includes(t.id)) : EVERY;
 export const toolById = (id: string) => TOOLS.find((t) => t.id === id)!;
 export const extOf = (p: string) => (/\.([^.\\/]+)$/.exec(p)?.[1] ?? '').toLowerCase();
 export const baseName = (p: string) => p.split(/[\\/]/).pop() ?? p;

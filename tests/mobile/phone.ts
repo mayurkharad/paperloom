@@ -221,6 +221,22 @@ export class Phone {
     await this.page.goto(`http://127.0.0.1:${port}/`);
     return this.page;
   }
+  /** Fingers on the glass: each step gives where every finger is. */
+  async touch(steps: [number, number][][]) {
+    const cdp = await this.context.newCDPSession(this.page);
+    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at: [number, number][]) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at.map(([x, y], id) => ({ x, y, id })) });
+    await send('touchStart', steps[0]);
+    for (const s of steps.slice(1)) await send('touchMove', s);
+    await send('touchEnd', []);
+    await cdp.detach();
+  }
+  /** Press Android's back button. */
+  back() {
+    return this.page.evaluate(() =>
+      (window as any).PaperloomNative.onmessage({ data: JSON.stringify({ event: 'back' }) }),
+    );
+  }
   async stop() {
     await this.browser?.close();
     this.server?.close();

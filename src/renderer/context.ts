@@ -14,6 +14,8 @@ export type AppApi = {
   openFiles: (paths: string[]) => void;
   openSettings: () => void;
   pick: () => void;
+  /** Close the page in front. */
+  leave: () => void;
 };
 export const AppContext = createContext<AppApi>(null as any);
 export const useApp = () => useContext(AppContext);

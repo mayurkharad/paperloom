@@ -4,6 +4,7 @@ import { call } from './api';
 import { useApp, useCommand } from './context';
 import { Busy, Done, DropZone, useFiles, useRun, type Ctx } from './tools/core';
 import { SCREENS } from './tools/screens';
+import { Button, Dialog } from './ui/kit';
 
 /** What people choose is remembered for next time; passwords and document contents never are. */
 const FORGET = new Set([
@@ -23,7 +24,11 @@ const FORGET = new Set([
   'turns',
   'url',
   'name',
+  'touched',
 ]);
+/** Work that would be lost by leaving the page. */
+const WORK = ['elements', 'areas', 'fields', 'values', 'slots', 'rects', 'pages', 'ranges', 'touched'];
+const filled = (v: any) => (v && typeof v === 'object' ? Object.keys(v).length > 0 : !!v);
 
 export function ToolPage({ id, initial, active }: { id: ToolId; initial: string[]; active: boolean }) {
   const app = useApp();
@@ -51,7 +56,14 @@ export function ToolPage({ id, initial, active }: { id: ToolId; initial: string[
   }, [add]);
   const ref = useRef(files);
   ref.current = files;
+  const [asking, setAsking] = useState(false);
   useCommand(active, (c, d) => {
+    if (c === 'back') {
+      if (run.phase === 'busy') cancel();
+      else if (run.phase !== 'done' && WORK.some((k) => filled(o[k]))) setAsking(true);
+      else return false;
+      return true;
+    }
     if (c === 'files' && run.phase !== 'busy') {
       if (run.phase === 'done') again();
       add(d);
@@ -99,6 +111,23 @@ export function ToolPage({ id, initial, active }: { id: ToolId; initial: string[
       )}
       {run.phase === 'busy' && !S.quiet && (
         <Busy run={run} cancel={cancel} title={S.doing ?? 'Working on it'} />
+      )}
+      {asking && (
+        <Dialog
+          title="Discard your changes?"
+          onClose={() => setAsking(false)}
+          footer={
+            <>
+              <span className="grow" />
+              <Button onClick={() => setAsking(false)}>Keep working</Button>
+              <Button kind="primary" onClick={app.leave}>
+                Discard
+              </Button>
+            </>
+          }
+        >
+          <p>What you did on this page has not been saved as a file yet.</p>
+        </Dialog>
       )}
       {finished && <Done tool={tool} result={run.result!} again={again} back={reset} />}
     </div>

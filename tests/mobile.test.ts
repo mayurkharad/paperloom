@@ -207,3 +207,95 @@ describe('phone', { concurrency: 3 }, () => {
     assert.equal(r.code, 'cancelled');
   });
 });
+
+describe('phone screens', () => {
+  const hand = new Phone(at('hand'));
+  let a: string;
+  const current = () => hand.page.locator('.stack > .page:not([hidden])');
+  const open = async (tool: string, files: string[]) => {
+    await hand.page.locator(`.home [data-tool="${tool}"]`).first().tap();
+    hand.picks = files;
+    await current().locator('.tray').tap();
+  };
+  const finish = async () => {
+    await current().locator('.go:not([disabled])').tap();
+    await current().locator('.dcard').waitFor();
+    return hand.log
+      .filter((l) => l.op === 'store-begin' && l.args.kind === 'download')
+      .map((l) => path.join(at('hand'), 'saved', l.args.folder ?? '', l.args.name))
+      .pop()!;
+  };
+  before(async () => {
+    fs.mkdirSync(at('hand'));
+    a = await textPdf(at('tide.pdf'), 3);
+    await hand.start();
+    await hand.page.locator('.home').waitFor();
+  });
+  after(() => hand.stop());
+
+  test('tools that a phone cannot run are not offered', async () => {
+    assert.equal(await hand.page.locator('.home [data-tool="word-to-pdf"]').count(), 0);
+    assert.equal(await hand.page.locator('.home [data-tool="merge"]').count(), 1);
+  });
+
+  test('a finger can draw on a page, and the result is saved', async () => {
+    await open('edit', [a]);
+    const line = await current().locator('.tline').first().boundingBox();
+    await hand.page.touchscreen.tap(line!.x + 20, line!.y + line!.height / 2);
+    await hand.page.keyboard.press('End');
+    await hand.page.keyboard.type(' at dawn');
+    await current().getByRole('button', { name: 'Rectangle' }).tap();
+    const sheet = (await current().locator('.sheet').first().boundingBox())!;
+    const x = sheet.x + 60,
+      y = sheet.y + 230;
+    await hand.touch([[[x, y]], [[x + 40, y + 30]], [[x + 90, y + 60]]]);
+    assert.equal(await current().locator('.ink [data-el]').count(), 2);
+    // nobody lifts a finger and taps elsewhere within the same few milliseconds
+    await hand.page.waitForTimeout(400);
+    const saved = await finish();
+    assert.match(await text(saved), /Ledger page 1\s+at dawn/);
+  });
+
+  test('back leaves a finished page, and asks before losing work', async () => {
+    await hand.back();
+    await hand.page.locator('.home').waitFor();
+    await open('remove', [a]);
+    await current().locator('.pcard').nth(1).tap();
+    await hand.back();
+    await hand.page.getByRole('button', { name: 'Keep working' }).tap();
+    await current().getByText('2 pages will stay').waitFor();
+    await hand.back();
+    await hand.page.getByRole('button', { name: 'Discard' }).tap();
+    await hand.page.locator('.home .quickacts').waitFor();
+    await hand.back();
+    assert.equal(hand.log.at(-1)!.op, 'exit');
+  });
+
+  test('two fingers zoom a document', async () => {
+    hand.picks = [a];
+    await hand.page.getByRole('button', { name: 'Open PDF' }).tap();
+    const first = current().locator('.pdfViewer .page').first();
+    await first.locator('.textLayer span').first().waitFor();
+    const before = (await first.boundingBox())!.width;
+    await hand.touch([
+      [
+        [180, 400],
+        [230, 400],
+      ],
+      [
+        [160, 400],
+        [250, 400],
+      ],
+      [
+        [130, 400],
+        [280, 400],
+      ],
+      [
+        [100, 400],
+        [310, 400],
+      ],
+    ]);
+    await hand.page.waitForTimeout(500);
+    assert.ok((await first.boundingBox())!.width > before * 1.8);
+  });
+});

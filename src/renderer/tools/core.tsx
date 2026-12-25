@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
   Check,
+  ChevronDown,
   FileX2,
   FolderOpen,
   Plus,
   RotateCcw,
+  Share2,
   SquareArrowOutUpRight,
   X,
 } from 'lucide-react';
 import { baseName, extOf, TOOLS, type Tool, type ToolId } from '../../shared/tools';
+import { PHONE } from '../../shared/phone';
 import { AppError, bytes, call, engine, on, uid, type Info, type OutFile, type Result } from '../api';
 import { useApp } from '../context';
 import { ToolIcon } from '../ui/icons';
@@ -207,6 +212,7 @@ export function Frame({
   verb,
   onRun,
   foot,
+  folded,
 }: {
   c: Ctx;
   children: ReactNode;
@@ -216,6 +222,8 @@ export function Frame({
   verb?: string;
   onRun?: () => void;
   foot?: ReactNode;
+  /** Start with the options folded away on a phone, for tools that draw on the page. */
+  folded?: boolean;
 }) {
   const bad = c.files.find((f) => f.state === 'locked')
     ? 'Enter the password first.'
@@ -225,9 +233,17 @@ export function Frame({
         ? 'This file is damaged. Try the Repair tool.'
         : null;
   const reason = (c.tool.id === 'repair' ? null : bad) || why || null;
+  // on a phone the options sit below the document and can be folded away
+  const [open, setOpen] = useState(!folded);
   return (
-    <div className="frame">
+    <div className={cx('frame', PHONE && !open && 'shut')}>
       <aside className="panel" aria-label="Options">
+        {PHONE && !!side && (
+          <button type="button" className="phandle" aria-expanded={open} onClick={() => setOpen(!open)}>
+            Options
+            <ChevronDown size={18} />
+          </button>
+        )}
         <header className="phead">
           <ToolIcon id={c.tool.id} size={38} />
           <div>
@@ -296,7 +312,7 @@ export function DropZone({ tool, pick, add }: { tool: Tool; pick: () => void; ad
             <FolderOpen size={20} />
             Select {what}
           </span>
-          <small>or drop {tool.multi || !pdf ? 'them' : 'it'} here</small>
+          {!PHONE && <small>or drop {tool.multi || !pdf ? 'them' : 'it'} here</small>}
         </button>
         {last.length > 0 && (
           <section>
@@ -428,7 +444,7 @@ export function FileGrid({ c, order, rotate }: { c: Ctx; order?: boolean; rotate
             over?.id === f.id && drag !== f.id && (over.after ? 'after' : 'before'),
             order && 'movable',
           )}
-          draggable={order}
+          draggable={order && !PHONE}
           onDragStart={(e) => {
             setDrag(f.id);
             e.dataTransfer.effectAllowed = 'move';
@@ -472,7 +488,7 @@ export function FileGrid({ c, order, rotate }: { c: Ctx; order?: boolean; rotate
               <div className="fview">
                 <FileThumb
                   path={f.work}
-                  size={168}
+                  size={PHONE ? 60 : 168}
                   rotate={f.rotate}
                   locked={f.state === 'damaged' && extOf(f.path) !== 'pdf'}
                 />
@@ -488,6 +504,20 @@ export function FileGrid({ c, order, rotate }: { c: Ctx; order?: boolean; rotate
                     : `${f.pages ? `${f.pages} ${f.pages === 1 ? 'page' : 'pages'}, ` : ''}${bytes(f.size)}`}
               </small>
               <div className="fact">
+                {PHONE && order && c.files.length > 1 && (
+                  <>
+                    <IconButton label={`Move ${f.name} up`} disabled={!i} onClick={() => shift(i, -1)}>
+                      <ArrowUp size={18} />
+                    </IconButton>
+                    <IconButton
+                      label={`Move ${f.name} down`}
+                      disabled={i === c.files.length - 1}
+                      onClick={() => shift(i, 1)}
+                    >
+                      <ArrowDown size={18} />
+                    </IconButton>
+                  </>
+                )}
                 {rotate && (
                   <IconButton
                     label="Rotate"
@@ -566,10 +596,16 @@ export function Done({
         <h1>{files.length > 1 ? `${files.length} files are ready` : 'Your file is ready'}</h1>
         {same && (
           <p className="dwhere">
-            Saved in{' '}
-            <button type="button" className="link" title={where} onClick={() => call('reveal', one.path)}>
-              {where.split(/[\\/]/).pop() || where}
-            </button>
+            {PHONE ? (
+              `Saved in ${one.place}`
+            ) : (
+              <>
+                Saved in{' '}
+                <button type="button" className="link" title={where} onClick={() => call('reveal', one.path)}>
+                  {where.split(/[\\/]/).pop() || where}
+                </button>
+              </>
+            )}
           </p>
         )}
         <ul className="outs">
@@ -584,11 +620,16 @@ export function Done({
                   <small>{[bytes(o.size), o.note].filter(Boolean).join(' · ')}</small>
                 </span>
               </button>
-              <IconButton label={`Open ${o.name}`} onClick={() => open(o)}>
-                <SquareArrowOutUpRight size={16} />
-              </IconButton>
-              <IconButton label={`Show ${o.name} in folder`} onClick={() => call('reveal', o.path)}>
-                <FolderOpen size={16} />
+              {!PHONE && (
+                <IconButton label={`Open ${o.name}`} onClick={() => open(o)}>
+                  <SquareArrowOutUpRight size={16} />
+                </IconButton>
+              )}
+              <IconButton
+                label={PHONE ? `Share ${o.name}` : `Show ${o.name} in folder`}
+                onClick={() => call('reveal', o.path).catch((e) => toast(e.message, true))}
+              >
+                {PHONE ? <Share2 size={18} /> : <FolderOpen size={16} />}
               </IconButton>
             </li>
           ))}
@@ -610,6 +651,19 @@ export function Done({
                 Open
               </Button>
             )
+          )}
+          {PHONE && files.length > 0 && (
+            <Button
+              icon={<Share2 size={17} />}
+              onClick={() =>
+                call(
+                  'share',
+                  files.map((f) => f.path),
+                ).catch((e) => toast(e.message, true))
+              }
+            >
+              Share
+            </Button>
           )}
           <Button icon={<ArrowLeft size={16} />} onClick={back}>
             Change options

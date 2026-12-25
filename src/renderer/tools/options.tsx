@@ -1,3 +1,4 @@
+import { DEVICE } from '../../shared/phone';
 import { useEffect, useState } from 'react';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import {
@@ -622,7 +623,7 @@ export function TranslateOpts({ o, set }: OptProps) {
       <p className="fhint">
         {need
           ? `The language pack is downloaded once (${bytes(need)}). After that it works offline.`
-          : 'Translated on this computer. Nothing is uploaded.'}
+          : `Translated on this ${DEVICE}. Nothing is uploaded.`}
       </p>
       <p className="fhint">Machine translation can make mistakes. Have a person check anything important.</p>
     </>

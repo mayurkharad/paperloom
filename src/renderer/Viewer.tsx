@@ -16,6 +16,7 @@ import {
   RotateCw,
   Save,
   Search,
+  Share2,
   Signature,
   Square,
   X,
@@ -27,6 +28,8 @@ import 'pdfjs-dist/web/pdf_viewer.css';
 import { CATEGORIES, TOOLS } from '../shared/tools';
 import { AppError, bytes, call, engine, type Info } from './api';
 import { useApp, useCommand } from './context';
+import { PHONE } from '../shared/phone';
+import { usePinch } from './ui/pinch';
 import { acquire, pdfjs, type Doc } from './pdf';
 import { ToolIcon } from './ui/icons';
 import { Button, cx, Dialog, IconButton, Item, Menu, Note, toast } from './ui/kit';
@@ -336,6 +339,12 @@ export function Viewer({
     }
   };
   useCommand(active, (c) => {
+    if (c === 'back') {
+      if (find.open) closeFind();
+      else if (side) setSide(null);
+      else return false;
+      return true;
+    }
     const w = v.current?.viewer;
     if (c === 'find') openFind();
     else if (c === 'print') print();
@@ -345,6 +354,13 @@ export function Viewer({
     else if (c === 'fit') fit('page-width');
     else return false;
     return !!w;
+  });
+  usePinch(box, (scaleFactor, x, y) => {
+    easy.current = false;
+    const w = v.current?.viewer;
+    // redraws only after the fingers rest, so pages follow them smoothly
+    if (w && w.currentScale * scaleFactor > 0.15 && w.currentScale * scaleFactor < 6)
+      w.updateScale({ drawingDelay: 300, scaleFactor, origin: [x, y] });
   });
   const wheel = useRef(zoomBy);
   wheel.current = zoomBy;
@@ -361,19 +377,69 @@ export function Viewer({
   }, []);
 
   const total = doc?.numPages ?? 0;
+  const actions = (
+    <>
+      <Button kind="ghost" icon={<Pencil size={16} />} onClick={() => app.openTool('edit', [path])}>
+        Edit
+      </Button>
+      <Button kind="ghost" icon={<Signature size={17} />} onClick={() => app.openTool('sign', [path])}>
+        Sign
+      </Button>
+      <Menu
+        label="All tools for this PDF"
+        align="right"
+        button={
+          <>
+            <LayoutGrid size={16} />
+            Tools
+            <ChevronDown size={13} />
+          </>
+        }
+      >
+        {(close) => (
+          <div className="toolmenu">
+            {CATEGORIES.map((c) => {
+              const l = TOOLS.filter((t) => t.cat === c.id && t.accept.includes('pdf'));
+              return l.length ? (
+                <div key={c.id}>
+                  <h3>{c.name}</h3>
+                  {l.map((t) => (
+                    <Item
+                      key={t.id}
+                      icon={<ToolIcon id={t.id} size={26} />}
+                      onClick={() => {
+                        close();
+                        app.openTool(t.id, [path]);
+                      }}
+                    >
+                      {t.name}
+                    </Item>
+                  ))}
+                </div>
+              ) : null;
+            })}
+          </div>
+        )}
+      </Menu>
+    </>
+  );
   return (
     <div className="viewer">
       <div className="vbar" role="toolbar" aria-label="Document">
         <IconButton label="Pages and contents" active={!!side} onClick={() => setSide(side ? null : 'pages')}>
           <PanelLeft size={18} />
         </IconButton>
-        <span className="vsep" />
-        <IconButton label="Previous page" disabled={page <= 1} onClick={() => go(page - 1)}>
-          <ChevronUp size={18} />
-        </IconButton>
-        <IconButton label="Next page" disabled={page >= total} onClick={() => go(page + 1)}>
-          <ChevronDown size={18} />
-        </IconButton>
+        {!PHONE && (
+          <>
+            <span className="vsep" />
+            <IconButton label="Previous page" disabled={page <= 1} onClick={() => go(page - 1)}>
+              <ChevronUp size={18} />
+            </IconButton>
+            <IconButton label="Next page" disabled={page >= total} onClick={() => go(page + 1)}>
+              <ChevronDown size={18} />
+            </IconButton>
+          </>
+        )}
         <span className="pagebox">
           <input
             aria-label="Page number"
@@ -393,66 +459,70 @@ export function Viewer({
           />{' '}
           of {total || '–'}
         </span>
-        <span className="vsep" />
-        <IconButton label="Zoom out" onClick={() => zoomBy(1 / 1.15)}>
-          <Minus size={17} />
-        </IconButton>
-        <Menu
-          label="Zoom"
-          button={
-            <>
-              <span className="zoomtext">{Math.round(zoom.scale * 100)}%</span>
-              <ChevronDown size={13} />
-            </>
-          }
-        >
-          {(close) => (
-            <>
-              <Item
-                onClick={() => {
-                  fit('page-width');
-                  close();
-                }}
-                note={app.platform === 'darwin' ? '⌘0' : 'Ctrl+0'}
-              >
-                Fit width
-              </Item>
-              <Item
-                onClick={() => {
-                  fit('page-fit');
-                  close();
-                }}
-              >
-                Whole page
-              </Item>
-              <Item
-                onClick={() => {
-                  fit('page-actual');
-                  close();
-                }}
-              >
-                Actual size
-              </Item>
-              <hr />
-              {[0.5, 0.75, 1, 1.25, 1.5, 2, 4].map((z) => (
-                <Item
-                  key={z}
-                  onClick={() => {
-                    easy.current = false;
-                    if (v.current) v.current.viewer.currentScale = z;
-                    close();
-                  }}
-                >
-                  {z * 100}%
-                </Item>
-              ))}
-            </>
-          )}
-        </Menu>
-        <IconButton label="Zoom in" onClick={() => zoomBy(1.15)}>
-          <Plus size={17} />
-        </IconButton>
-        <span className="vsep" />
+        {!PHONE && (
+          <>
+            <span className="vsep" />
+            <IconButton label="Zoom out" onClick={() => zoomBy(1 / 1.15)}>
+              <Minus size={17} />
+            </IconButton>
+            <Menu
+              label="Zoom"
+              button={
+                <>
+                  <span className="zoomtext">{Math.round(zoom.scale * 100)}%</span>
+                  <ChevronDown size={13} />
+                </>
+              }
+            >
+              {(close) => (
+                <>
+                  <Item
+                    onClick={() => {
+                      fit('page-width');
+                      close();
+                    }}
+                    note={app.platform === 'darwin' ? '⌘0' : 'Ctrl+0'}
+                  >
+                    Fit width
+                  </Item>
+                  <Item
+                    onClick={() => {
+                      fit('page-fit');
+                      close();
+                    }}
+                  >
+                    Whole page
+                  </Item>
+                  <Item
+                    onClick={() => {
+                      fit('page-actual');
+                      close();
+                    }}
+                  >
+                    Actual size
+                  </Item>
+                  <hr />
+                  {[0.5, 0.75, 1, 1.25, 1.5, 2, 4].map((z) => (
+                    <Item
+                      key={z}
+                      onClick={() => {
+                        easy.current = false;
+                        if (v.current) v.current.viewer.currentScale = z;
+                        close();
+                      }}
+                    >
+                      {z * 100}%
+                    </Item>
+                  ))}
+                </>
+              )}
+            </Menu>
+            <IconButton label="Zoom in" onClick={() => zoomBy(1.15)}>
+              <Plus size={17} />
+            </IconButton>
+            <span className="vsep" />
+          </>
+        )}
         <IconButton
           label="Find in document"
           active={find.open}
@@ -461,49 +531,12 @@ export function Viewer({
           <Search size={17} />
         </IconButton>
         <span className="grow" />
-        <Button kind="ghost" icon={<Pencil size={16} />} onClick={() => app.openTool('edit', [path])}>
-          Edit
-        </Button>
-        <Button kind="ghost" icon={<Signature size={17} />} onClick={() => app.openTool('sign', [path])}>
-          Sign
-        </Button>
-        <Menu
-          label="All tools for this PDF"
-          align="right"
-          button={
-            <>
-              <LayoutGrid size={16} />
-              Tools
-              <ChevronDown size={13} />
-            </>
-          }
-        >
-          {(close) => (
-            <div className="toolmenu">
-              {CATEGORIES.map((c) => {
-                const l = TOOLS.filter((t) => t.cat === c.id && t.accept.includes('pdf'));
-                return l.length ? (
-                  <div key={c.id}>
-                    <h3>{c.name}</h3>
-                    {l.map((t) => (
-                      <Item
-                        key={t.id}
-                        icon={<ToolIcon id={t.id} size={26} />}
-                        onClick={() => {
-                          close();
-                          app.openTool(t.id, [path]);
-                        }}
-                      >
-                        {t.name}
-                      </Item>
-                    ))}
-                  </div>
-                ) : null;
-              })}
-            </div>
-          )}
-        </Menu>
-        <span className="vsep" />
+        {!PHONE && (
+          <>
+            {actions}
+            <span className="vsep" />
+          </>
+        )}
         <IconButton label="Print" disabled={printing || !doc} onClick={print}>
           <Printer size={17} />
         </IconButton>
@@ -546,7 +579,7 @@ export function Viewer({
               </Item>
               <Item
                 icon={<Maximize size={16} />}
-                note={app.platform === 'darwin' ? undefined : 'F11'}
+                note={PHONE || app.platform === 'darwin' ? undefined : 'F11'}
                 onClick={() => {
                   call('fullscreen', true);
                   close();
@@ -556,13 +589,13 @@ export function Viewer({
               </Item>
               <hr />
               <Item
-                icon={<FolderOpen size={16} />}
+                icon={PHONE ? <Share2 size={16} /> : <FolderOpen size={16} />}
                 onClick={() => {
                   call('reveal', path);
                   close();
                 }}
               >
-                Show in folder
+                {PHONE ? 'Share' : 'Show in folder'}
               </Item>
               <Item
                 icon={<InfoIcon size={16} />}
@@ -666,13 +699,14 @@ export function Viewer({
           )}
         </div>
       </div>
+      {PHONE && doc && <div className="vdock">{actions}</div>}
       {props && (
         <Dialog title="Document properties" onClose={() => setProps(null)}>
           <dl className="props">
             {(
               [
                 ['File', name],
-                ['Folder', path.slice(0, path.length - name.length - 1)],
+                ['Folder', PHONE ? '' : path.slice(0, path.length - name.length - 1)],
                 ['Size', bytes(props.info.size)],
                 ['Pages', props.info.pages],
                 [

@@ -1,27 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Plus, Settings2, X } from 'lucide-react';
-import { baseName, extOf, toolById, IMAGES, SHEETS, SLIDES, WORD, type ToolId } from '../shared/tools';
+import { baseName, extOf, toolById, TOOLS, IMAGES, SHEETS, SLIDES, WORD, type ToolId } from '../shared/tools';
 import { call, on, pathOf, uid, type Settings } from './api';
 import { AppContext, sendCommand, type AppApi, type ToolName } from './context';
-import { Mark, ToolIcon } from './ui/icons';
-import { cx, IconButton, toast, Toasts } from './ui/kit';
+import { cx, toast, Toasts } from './ui/kit';
 import { Home } from './Home';
+import { TabBar, type Tab } from './TabBar';
 import { Viewer } from './Viewer';
 import { ToolPage } from './ToolPage';
 import { WorkflowPage } from './tools/Workflow';
 import { SettingsPage } from './SettingsPage';
 
-type Tab = {
-  id: string;
-  kind: 'home' | 'doc' | 'tool' | 'settings';
-  title: string;
-  path?: string;
-  tool?: ToolName;
-  files?: string[];
-  extra?: any;
-  stamp: number;
-  goto?: { page: number };
-};
 const home: Tab = { id: 'home', kind: 'home', title: 'Home', stamp: 0 };
 
 export function App() {
@@ -106,7 +94,8 @@ export function App() {
       ['image-to-pdf', by(IMAGES)],
       ['html-to-pdf', by(['html', 'htm'])],
     ];
-    for (const [tool, list] of kinds) if (list.length) openTool(tool, list);
+    for (const [tool, list] of kinds)
+      if (list.length && TOOLS.some((t) => t.id === tool)) openTool(tool, list);
     if (paths.length && !pdf.length && !kinds.some((k) => k[1].length))
       toast('Paperloom can’t open that kind of file.', true);
   }, []);
@@ -118,6 +107,18 @@ export function App() {
       title: 'Open PDF',
     });
     if (f.length) openDocs(f);
+  }, []);
+  /** The phone's back button: close what is on top, then leave the page, then the app. */
+  const back = useCallback(() => {
+    const dialog = [...document.querySelectorAll('dialog[open]')].pop();
+    if (dialog) return void dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    if (document.querySelector('.pop'))
+      return void dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    if (sendCommand('back')) return;
+    const { tabs, active } = ref.current;
+    if (active === 'home') call('exit');
+    else if (tabs.find((t) => t.id === active)?.kind === 'doc') show('home');
+    else close(active);
   }, []);
   const save = useCallback(async (patch: any) => setLocal(await call('settings', patch)), []);
   const rename = useCallback(
@@ -140,6 +141,7 @@ export function App() {
         document.documentElement.dataset.theme = d ? 'dark' : 'light';
       }),
       on('fullscreen', setFull),
+      on('back', back),
       on('command', (c: string) => {
         const { tabs, active } = ref.current;
         const i = tabs.findIndex((t) => t.id === active);
@@ -206,6 +208,7 @@ export function App() {
     openFiles,
     openSettings,
     pick,
+    leave: () => close(ref.current.active),
     version,
     platform,
   };
@@ -213,63 +216,15 @@ export function App() {
   return (
     <AppContext.Provider value={api}>
       <div className={cx('app', platform === 'darwin' && 'mac', full && 'full')}>
-        <nav className="tabs" aria-label="Open tabs">
-          <button
-            type="button"
-            className={cx('tab homebtn', active === 'home' && 'on')}
-            onClick={() => show('home')}
-            aria-current={active === 'home' || undefined}
-          >
-            <Mark />
-            <span>Home</span>
-          </button>
-          <div className="tabrow">
-            {tabs.slice(1).map((t) => (
-              <div
-                key={t.id}
-                className={cx('tab', active === t.id && 'on')}
-                onAuxClick={(e) => e.button === 1 && close(t.id)}
-              >
-                <button
-                  type="button"
-                  className="tabmain"
-                  title={t.path ?? t.title}
-                  aria-current={active === t.id || undefined}
-                  onClick={() => show(t.id)}
-                >
-                  {t.kind === 'doc' ? (
-                    <ToolIcon id="view" size={20} />
-                  ) : t.kind === 'settings' ? (
-                    <Settings2 size={15} />
-                  ) : (
-                    <ToolIcon id={t.tool!} size={20} />
-                  )}
-                  <span>{t.title}</span>
-                </button>
-                <button
-                  type="button"
-                  className="tabx"
-                  aria-label={`Close ${t.title}`}
-                  onClick={() => close(t.id)}
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            ))}
-          </div>
-          <IconButton label="Open PDF" className="tabnew" onClick={pick}>
-            <Plus size={17} />
-          </IconButton>
-          <span className="tabgap" />
-          <IconButton
-            label="Settings"
-            className="tabset"
-            active={cur?.kind === 'settings'}
-            onClick={openSettings}
-          >
-            <Settings2 size={17} />
-          </IconButton>
-        </nav>
+        <TabBar
+          tabs={tabs}
+          active={active}
+          show={show}
+          close={close}
+          back={back}
+          pick={pick}
+          openSettings={openSettings}
+        />
         <main className="stack">
           {tabs.map((t) => (
             <section key={t.id} className="page" hidden={t.id !== active} aria-label={t.title}>

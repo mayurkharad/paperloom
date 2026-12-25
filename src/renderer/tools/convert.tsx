@@ -1,3 +1,4 @@
+import { DEVICE } from '../../shared/phone';
 import { useEffect, useState } from 'react';
 import { ArrowDownUp, Globe, Plus } from 'lucide-react';
 import { numberHtml, watermarkHtml } from '../../shared/overlay';
@@ -203,7 +204,7 @@ export function Web({ c }: { c: Ctx }) {
           <div className="zcard web">
             <Globe size={54} strokeWidth={1.4} />
             <h1>Save a web page as PDF</h1>
-            <p>Paste its address. The page is opened on this computer and saved as you would see it.</p>
+            <p>Paste its address. The page is opened on this {DEVICE} and saved as you would see it.</p>
             <input
               type="text"
               inputMode="url"

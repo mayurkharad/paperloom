@@ -1,3 +1,4 @@
+import { hint } from '../../shared/phone';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
@@ -461,7 +462,7 @@ export function Props({
   const m = b.mode;
   return (
     <>
-      <p className="tip">{HINT[m]}</p>
+      <p className="tip">{hint(HINT[m] ?? '')}</p>
       {m === 'text' && textStyle(s, setStyle)}
       {(m === 'highlight' || m === 'marker') && (
         <Group label="Color">

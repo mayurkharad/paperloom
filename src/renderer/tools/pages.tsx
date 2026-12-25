@@ -1,5 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownUp, Copy, FilePlus2, Plus, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import {
+  ArrowDownUp,
+  ArrowLeft,
+  ArrowRight,
+  Copy,
+  FilePlus2,
+  Plus,
+  RotateCw,
+  Trash2,
+  Undo2,
+  X,
+} from 'lucide-react';
+import { PHONE, TAP, hint } from '../../shared/phone';
 import { formatPages, parsePages } from '../../shared/tools';
 import { bytes, plural, uid } from '../api';
 import { useCommand } from '../context';
@@ -117,7 +129,7 @@ export function Remove({ c }: { c: Ctx }) {
       c={c}
       why={
         !chosen.size
-          ? 'Click the pages you want to remove.'
+          ? `${TAP} the pages you want to remove.`
           : chosen.size >= (f?.pages ?? 0)
             ? 'At least one page has to stay.'
             : null
@@ -145,7 +157,7 @@ export function Extract({ c }: { c: Ctx }) {
   return (
     <Frame
       c={c}
-      why={!chosen.size && 'Click the pages you want to keep.'}
+      why={!chosen.size && `${TAP} the pages you want to keep.`}
       verb={chosen.size ? `Extract ${plural(chosen.size, 'page')}` : undefined}
       side={
         f?.state === 'ok' && (
@@ -179,7 +191,10 @@ export function Merge({ c }: { c: Ctx }) {
       verb={c.files.length > 1 ? `Merge ${c.files.length} files` : undefined}
       side={
         <>
-          <Group label="Order" hint="Drag the files to arrange them.">
+          <Group
+            label="Order"
+            hint={PHONE ? 'Use the arrows to arrange the files.' : 'Drag the files to arrange them.'}
+          >
             <div className="two">
               <Button icon={<ArrowDownUp size={15} />} onClick={() => sort(1)}>
                 A to Z
@@ -248,7 +263,7 @@ export function Rotate({ c }: { c: Ctx }) {
           </Group>
           <p className="fhint">
             {one
-              ? 'Or click single pages to turn only those.'
+              ? hint('Or click single pages to turn only those.')
               : 'Or use the button on each file to turn it on its own.'}
           </p>
           {some && (
@@ -627,7 +642,10 @@ export function Organize({ c }: { c: Ctx }) {
           ? ok.length
             ? 'Keep at least one page.'
             : null
-          : !changed && 'Drag pages to a new place, turn or remove them.'
+          : !changed &&
+            (PHONE
+              ? 'Tap a page to move, turn or remove it.'
+              : 'Drag pages to a new place, turn or remove them.')
       }
       onRun={() => {
         const b = build();
@@ -637,9 +655,25 @@ export function Organize({ c }: { c: Ctx }) {
         <>
           <Group
             label={n ? `${plural(n, 'page')} selected` : 'Pages'}
-            hint={n ? undefined : 'Drag to reorder. Click to select, Shift for a range.'}
+            hint={
+              n
+                ? undefined
+                : PHONE
+                  ? 'Tap pages to select them.'
+                  : 'Drag to reorder. Click to select, Shift for a range.'
+            }
           >
             <div className="two">
+              {PHONE && (
+                <>
+                  <Button icon={<ArrowLeft size={15} />} disabled={!n} onClick={() => nudge(picked()[0], -1)}>
+                    Earlier
+                  </Button>
+                  <Button icon={<ArrowRight size={15} />} disabled={!n} onClick={() => nudge(picked()[0], 1)}>
+                    Later
+                  </Button>
+                </>
+              )}
               <Button icon={<RotateCw size={15} />} disabled={!n} onClick={() => rotate(picked())}>
                 Rotate
               </Button>
@@ -701,7 +735,7 @@ export function Organize({ c }: { c: Ctx }) {
                   drag.includes(s.id) && 'drag',
                   at?.id === s.id && !drag.includes(s.id) && (at.after ? 'after' : 'before'),
                 )}
-                draggable
+                draggable={!PHONE}
                 tabIndex={0}
                 role="button"
                 aria-pressed={sel.has(s.id)}

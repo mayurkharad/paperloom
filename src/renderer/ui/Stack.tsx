@@ -11,6 +11,7 @@ import {
 import { ChevronDown, ChevronUp, Minus, Plus } from 'lucide-react';
 import { drawPage, schedule, usePdf, type Doc } from '../pdf';
 import { IconButton } from './kit';
+import { usePinch } from './pinch';
 import { useNear } from './PageThumb';
 
 export type StackApi = { goto: (page: number, y?: number) => void; zoom: number; page: number };
@@ -186,6 +187,7 @@ export const PageStack = forwardRef<
     b.addEventListener('wheel', f, { passive: false });
     return () => b.removeEventListener('wheel', f);
   }, []);
+  usePinch(box, (k) => setZoom(zr.current * k));
   return (
     <div className={`stackwrap ${className ?? ''}`}>
       {bar}

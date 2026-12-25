@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Images, RotateCw, Smartphone, Trash2, Wand2, X } from 'lucide-react';
+import { DEVICE, PHONE } from '../../shared/phone';
 import { extOf, IMAGES } from '../../shared/tools';
 import { call, on, plural, uid } from '../api';
 import { useCommand } from '../context';
@@ -153,7 +154,29 @@ export function ScanTool({ c }: { c: Ctx }) {
       return n;
     });
   const [drag, setDrag] = useState<number | null>(null);
-  const Sources = (
+  /** Android's own camera app takes the picture, so Paperloom needs no camera permission. */
+  const shoot = async () => {
+    const p = await call<string | null>('camera').catch((e) => toast(e.message, true));
+    if (p) addFiles([p]);
+  };
+  useEffect(() => c.set({ touched: shots.length > 0 }), [shots.length > 0]);
+  const Photos = (
+    <button type="button" onClick={pick}>
+      <Images size={26} />
+      <b>Photos</b>
+      <small>Pictures already on this {DEVICE}</small>
+    </button>
+  );
+  const Sources = PHONE ? (
+    <div className="sources">
+      <button type="button" onClick={shoot}>
+        <Camera size={26} />
+        <b>Camera</b>
+        <small>Take a photo of each page</small>
+      </button>
+      {Photos}
+    </div>
+  ) : (
     <div className="sources">
       <button type="button" onClick={startPhone}>
         <Smartphone size={26} />
@@ -165,16 +188,13 @@ export function ScanTool({ c }: { c: Ctx }) {
         <b>Webcam</b>
         <small>Hold the page to the camera</small>
       </button>
-      <button type="button" onClick={pick}>
-        <Images size={26} />
-        <b>Photos</b>
-        <small>Pictures already on this computer</small>
-      </button>
+      {Photos}
     </div>
   );
   return (
     <Frame
       c={c}
+      folded
       why={saving ? 'Preparing pages…' : busy ? 'Reading photos…' : !shots.length && 'Add at least one page.'}
       verb={shots.length ? `Create PDF, ${plural(shots.length, 'page')}` : undefined}
       onRun={save}
@@ -183,12 +203,20 @@ export function ScanTool({ c }: { c: Ctx }) {
           {shots.length > 0 && (
             <Group label="Add pages">
               <div className="two">
-                <Button icon={<Smartphone size={15} />} onClick={startPhone}>
-                  Phone
-                </Button>
-                <Button icon={<Camera size={15} />} onClick={() => setCam(true)}>
-                  Webcam
-                </Button>
+                {PHONE ? (
+                  <Button icon={<Camera size={15} />} onClick={shoot}>
+                    Camera
+                  </Button>
+                ) : (
+                  <>
+                    <Button icon={<Smartphone size={15} />} onClick={startPhone}>
+                      Phone
+                    </Button>
+                    <Button icon={<Camera size={15} />} onClick={() => setCam(true)}>
+                      Webcam
+                    </Button>
+                  </>
+                )}
                 <Button icon={<Images size={15} />} onClick={pick}>
                   Photos
                 </Button>
@@ -308,7 +336,7 @@ export function ScanTool({ c }: { c: Ctx }) {
               <button
                 type="button"
                 key={s.id}
-                draggable
+                draggable={!PHONE}
                 onDragStart={() => setDrag(i)}
                 onDragOver={(e) => {
                   e.preventDefault();

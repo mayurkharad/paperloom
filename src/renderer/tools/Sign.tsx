@@ -1,3 +1,4 @@
+import { DEVICE, hint } from '../../shared/phone';
 import { useEffect, useRef, useState } from 'react';
 import {
   CalendarDays,
@@ -438,7 +439,7 @@ function SealSetup({ onClose }: { onClose: () => void }) {
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <p className="fhint">
-            This certificate is made on your computer. Other people’s PDF readers will show it as valid but
+            This certificate is made on your {DEVICE}. Other people’s PDF readers will show it as valid but
             from an unknown signer. For a verified identity, use one from a certificate authority.
           </p>
         </>
@@ -516,7 +517,7 @@ export function Sign({ c }: { c: Ctx }) {
       why={
         !els.length &&
         !seal &&
-        (sigs.length ? 'Choose a signature, then click the page.' : 'Add your signature first.')
+        (sigs.length ? hint('Choose a signature, then click the page.') : 'Add your signature first.')
       }
       build={() => ({ elements: els, seal })}
       side={
@@ -550,7 +551,7 @@ export function Sign({ c }: { c: Ctx }) {
               );
             })}
             {b.mode === 'place' && (
-              <p className="tip">Click the page where it should go. Press Esc to stop.</p>
+              <p className="tip">{hint('Click the page where it should go. Press Esc to stop.')}</p>
             )}
             <Group label="Also add">
               <div className="two">
@@ -611,7 +612,9 @@ export function Sign({ c }: { c: Ctx }) {
             bar={
               <div className="ebar" role="toolbar" aria-label="Signing tools">
                 <span className="ehint">
-                  {b.mode === 'place' ? 'Click to place your signature' : 'Choose a signature on the left'}
+                  {b.mode === 'place'
+                    ? hint('Click to place your signature')
+                    : 'Choose a signature on the left'}
                 </span>
                 <span className="grow" />
                 <IconButton label="Undo" disabled={!h.canUndo} onClick={h.undo}>

@@ -1,3 +1,4 @@
+import { DEVICE, PHONE } from '../../shared/phone';
 import { useEffect, useRef, useState } from 'react';
 import { Copy, KeyRound, Save, Send, Sparkles } from 'lucide-react';
 import { stem } from '../../shared/tools';
@@ -169,7 +170,7 @@ export function Summarize({ c }: { c: Ctx }) {
             <p className="fhint">
               {ai
                 ? 'The text of this PDF is sent to Anthropic, using your own key and paid by your Claude account.'
-                : 'Picks the most important sentences exactly as they are written. Nothing leaves this computer.'}
+                : `Picks the most important sentences exactly as they are written. Nothing leaves this ${DEVICE}.`}
             </p>
             {has && (
               <div className="two">
@@ -194,7 +195,7 @@ export function Summarize({ c }: { c: Ctx }) {
                 </Button>
               </div>
             )}
-            {!app.settings.hasAiKey && (
+            {!PHONE && !app.settings.hasAiKey && (
               <div className="sealbox">
                 <b>
                   <Sparkles size={15} /> Want to ask questions?
