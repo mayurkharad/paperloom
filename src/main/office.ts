@@ -139,16 +139,14 @@ async function convert(input: string, output: string, onStage: (s: string) => vo
       if (e instanceof ToolError) throw e;
       office?.stop(e);
       if (attempt < 1) continue;
-      throw e.message === 'timeout'
-        ? new ToolError(
-            'office',
-            'This document took too long to convert. Try splitting it into smaller files.',
-          )
-        : new ToolError(
-            'office',
-            'This document could not be converted. It may be damaged or saved in an unusual format.',
-            String(e?.message ?? e),
-          );
+      const why = String(e?.message ?? e);
+      const message =
+        why === 'timeout'
+          ? 'This document took too long to convert. Try splitting it into smaller files.'
+          : /allocat/i.test(why)
+            ? 'Your computer is low on memory. Close some programs and try again.'
+            : 'This document could not be converted. It may be damaged or saved in an unusual format.';
+      throw new ToolError('office', message, why);
     }
   }
 }
