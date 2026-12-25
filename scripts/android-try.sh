@@ -18,7 +18,7 @@ if [ "$kind" = full ]; then
     grep -qE "^OK \(" part.txt || { failed=1; echo "$group did not finish well"; tail -5 part.txt; }
     cat part.txt >> result.txt
   done
-  adb logcat -d -s Paperloom chromium AndroidRuntime cr_AwContents MonitoringInstr TestRunner ActivityManager:E | grep -vE "TestRunner: (started|finished)|E chromium: #|runtime_features|variations_seed|Cannot load system font" > log.txt
+  adb logcat -d -s Paperloom chromium AndroidRuntime cr_AwContents MonitoringInstr TestRunner ActivityManager:E | grep -vE "TestRunner: (started|finished|.at )|E chromium: #|runtime_features|variations_seed|Cannot load system font" > log.txt
   adb pull "/sdcard/Android/data/$app/files/shots/." shots/ || true
   python3 scripts/android-result.py result.txt || failed=1
   if [ $failed = 1 ]; then echo "--- log"; tail -120 log.txt | cut -c1-400; fi

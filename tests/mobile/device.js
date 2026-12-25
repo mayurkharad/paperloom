@@ -73,7 +73,9 @@
       );
       if (r.e) throw r.e;
       same(r.errors, [], 'website');
-      has(await text(r.outputs[0].path), /documentation examples|Example Domain/);
+      // the site answers in the language of whoever asks, so only look for enough words
+      const words = (await text(r.outputs[0].path)).match(/\p{L}{3,}/gu) ?? [];
+      if (words.length < 8) throw new Error(`website: only these words arrived: ${words.join(' ')}`);
       const bad = await window.paperloom.call('run', 'w2', 'html-to-pdf', [], {
         ...web,
         url: 'https://no-such-harbour.invalid/',

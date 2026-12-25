@@ -21,7 +21,8 @@ export type OutFile = {
 };
 export type Result = {
   outputs: OutFile[];
-  errors: { name: string; code: string; message: string }[];
+  /** `detail` is the technical reason, for tests and bug hunting. It is never shown. */
+  errors: { name: string; code: string; message: string; detail?: string }[];
   data?: any;
 };
 type Draft = { file: string; name: string; from?: string; note?: string; group?: string };
@@ -800,7 +801,12 @@ async function perform(
             : code === 'EACCES' || code === 'EPERM' || code === 'EBUSY'
               ? 'The file is open in another program. Close it there and try again.'
               : 'Something went wrong while working on this file.';
-      errors.push({ name: unit[0] ? baseName(unit[0].path) : '', code: String(code), message });
+      errors.push({
+        name: unit[0] ? baseName(unit[0].path) : '',
+        code: String(code),
+        message,
+        ...(code === 'internal' && { detail: String(e.detail ?? e.stack ?? e).slice(0, 600) }),
+      });
       // a crashed or full engine is replaced so the next file starts clean
       if (code === 'crash' || code === 'too-large') {
         job.engine.stop();

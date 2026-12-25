@@ -19,7 +19,7 @@ for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
         elif m[1] in ("-1", "-2"):
             bad += 1
             print(f"FAIL  {cls}.{name}")
-            print(f"::error title={cls}.{name}::{stack[:600]}")
+            print(f"::error title={cls}.{name}::{stack[:900]}")
         stack = ""
     elif "INSTRUMENTATION_RESULT: shortMsg" in line or "INSTRUMENTATION_FAILED" in line:
         bad += 1
