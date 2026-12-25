@@ -68,9 +68,11 @@ class ScreenTest {
 
     @Test
     fun aSharedPictureOpensImageToPdf() {
-        val uri = download("picture.png", "Notice.png", "image/png")
+        // a new name each time, because Android adds a number to one that is taken
+        val name = "Notice ${System.currentTimeMillis()}.png"
+        val uri = download("picture.png", name, "image/png")
         open(ours(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)) { phone, _ ->
-            phone.waitFor("document.body.innerText.includes('Image to PDF') && document.body.innerText.includes('Notice.png')")
+            phone.waitFor("document.body.innerText.includes('Image to PDF') && document.body.innerText.includes('$name')")
         }
     }
 

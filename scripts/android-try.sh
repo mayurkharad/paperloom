@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs on an emulator started by .github/workflows/android.yml: installs the app, runs its tests, takes pictures.
-# Use: android-try.sh full|old|cold <folder with the apk files>
+# Use: android-try.sh full|old|cold|quiet <folder with the apk files>
 set -u
 kind=$1 apks=$2 app=io.github.mayurkharad.paperloom
 mkdir -p shots
@@ -18,28 +18,34 @@ frozen() { if adb logcat -d -s ActivityManager:E | grep "ANR in $app"; then note
 # where the screen's thread was when it did not answer, see Watch.kt
 stuck() { adb logcat -d -s Paperloom | grep -E "stuck for|  in " | cut -c1-220 | head -"$1"; }
 
-# only the first start, on a phone that has just been switched on, a few times over
-if [ "$kind" = cold ]; then
+# a phone that has just been switched on is busy with itself for a while
+settle() {
+  for _ in $(seq 24); do
+    load=$(adb shell cat /proc/loadavg | cut -d' ' -f1)
+    awk "BEGIN{exit !($load < 1.5)}" && break
+    sleep 5
+  done
+  echo "load before the tests: $load"
+}
+
+# only the first start, a few times over, on a phone that is still busy (cold) or no longer (quiet)
+if [ "$kind" = cold ] || [ "$kind" = quiet ]; then
+  [ "$kind" = quiet ] && settle
   adb install -r -g "$apks/debug.apk" && adb install -r -g "$apks/test.apk" || exit 1
   for n in 1 2 3 4 5; do
     echo "--- start $n, load $(adb shell cat /proc/loadavg)"
     adb logcat -c
     timeout 120 adb shell am instrument -w -r -e class "$app.ScreenTest#aSharedPictureOpensImageToPdf" "$app.test/androidx.test.runner.AndroidJUnitRunner" > part.txt 2>&1
     grep -qE "^OK \(" part.txt && echo "start $n: fine" || { note "start $n" "$(grep -m1 longMsg part.txt || tail -1 part.txt)"; adb logcat -d | grep -E "ActivityManager|ActivityTaskManager|InputDispatcher|WindowManager|Choreographer|paperloom" | tail -60 | cut -c1-260; }
-    stuck 200
+    grep -m3 -E "stack=|still not true" part.txt | cut -c1-500
+    stuck 200 | grep -A1 "stuck for"
     adb shell pm clear "$app"
   done
   exit $failed
 fi
 
 if [ "$kind" = full ]; then
-  # a phone that has just been switched on is busy with itself for a while
-  for _ in $(seq 18); do
-    load=$(adb shell cat /proc/loadavg | cut -d' ' -f1)
-    awk "BEGIN{exit !($load < 2)}" && break
-    sleep 5
-  done
-  echo "load before the tests: $load"
+  settle
   adb install -r -g "$apks/debug.apk" && adb install -r -g "$apks/test.apk" || note install "the app could not be installed"
   adb logcat -c
   # one group after the other, so that a crash in one does not hide the results of the other
@@ -51,6 +57,7 @@ if [ "$kind" = full ]; then
   adb logcat -d -s Paperloom chromium AndroidRuntime cr_AwContents MonitoringInstr TestRunner ActivityManager:E | grep -vE "TestRunner: (started|finished|.at )|E chromium: #|runtime_features|variations_seed|Cannot load system font" > log.txt
   adb pull "/sdcard/Android/data/$app/files/shots/." shots/ || true
   python3 scripts/android-result.py result.txt || failed=1
+  echo "--- longest pauses"; stuck 9999 | grep "stuck for" | sort -t' ' -k1,2 | awk '{print $(NF-1)}' | sort -rn | head -8 | tr '\n' ' '; echo
   frozen tests
   if [ $failed = 1 ]; then echo "--- not answering"; stuck 200; echo "--- log"; tail -120 log.txt | cut -c1-400; fi
   adb uninstall "$app.test"; adb uninstall "$app"
