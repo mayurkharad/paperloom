@@ -659,7 +659,7 @@ export async function toXlsx(
       'No tables were found. Choose “One sheet per page” to export all text instead.',
     );
   finish();
-  await wb.xlsx.writeFile(output);
+  fs.writeFileSync(output, new Uint8Array((await wb.xlsx.writeBuffer()) as ArrayBuffer));
   return { tables, sheets: wb.worksheets.length };
 }
 
@@ -811,7 +811,7 @@ export async function toPptx({ path: src, output }: { path: string; output: stri
       });
     }
   }
-  await ppt.writeFile({ fileName: output });
+  fs.writeFileSync(output, (await ppt.write({ outputType: 'uint8array' })) as Uint8Array);
   return { slides: pages.length };
 }
 

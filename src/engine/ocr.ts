@@ -1,12 +1,9 @@
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import { tesseract } from './load.ts';
 import { openPath, openBytes, savePath, GRAY, UserError, type Progress } from './mu.ts';
 import { stamp } from './overlay.ts';
 import { eraseRules } from './scan-page.ts';
-
-const require = createRequire(import.meta.url);
 
 /** Pages whose content is mostly a picture and which carry little or no text. */
 export function scannedPages({ path: p }: { path: string }): { scanned: number[]; pages: number } {
@@ -42,10 +39,6 @@ export async function ocr(
   }: { path: string; output: string; langs: string[]; langDir: string; pages?: number[]; force?: boolean },
   progress: Progress,
 ) {
-  // recognition runs in worker threads, which need the real files rather than the packed copy
-  const { createWorker, createScheduler } = require(
-    require.resolve('tesseract.js').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1'),
-  );
   const doc = openPath(src);
   const n = doc.countPages();
   let todo = pages ?? Array.from({ length: n }, (_, i) => i);
@@ -58,7 +51,8 @@ export async function ocr(
   for (const l of langs)
     if (!fs.existsSync(path.join(langDir, `${l}.traineddata.gz`)))
       throw new UserError('language', `The ${l} language pack is not installed yet.`);
-  const count = Math.max(1, Math.min(4, Math.floor(os.cpus().length / 2), todo.length));
+  const { createWorker, createScheduler, ...t } = await tesseract();
+  const count = Math.min(t.workers, todo.length);
   progress(0, todo.length, 'Starting text recognition');
   const scheduler = createScheduler();
   const workers: any[] = [];
@@ -69,7 +63,7 @@ export async function ocr(
     const failed: string[] = [];
     for (let i = 0; i < count; i++) {
       const w = await createWorker(langs, 1, {
-        langPath: langDir,
+        ...t.options(langDir),
         gzip: true,
         cacheMethod: 'none',
         logger: () => {},
@@ -90,7 +84,7 @@ export async function ocr(
           const pm = page.toPixmap([dpi / 72, 0, 0, dpi / 72, 0, 0], GRAY, false, true);
           eraseRules(pm, dpi / 72);
           pm.setResolution(Math.round(dpi), Math.round(dpi));
-          const png = Buffer.from(pm.asPNG());
+          const png = t.picture(pm.asPNG());
           pm.destroy();
           const { data } = await scheduler.addJob(
             'recognize',

@@ -60,8 +60,26 @@ export async function run(op: string, args: any, progress: (d: number, t: number
   return await fn(args, progress);
 }
 
+/** What to tell the app about a failure: our own wording when there is one, and whether memory ran out. */
+export function describe(err: any): { code: string; message: string; detail: string } {
+  const known = err instanceof UserError,
+    detail = String(err?.stack ?? err);
+  const full =
+    !known &&
+    /malloc[^\n]*failed|out of memory|cannot enlarge memory|array buffer allocation failed/i.test(detail);
+  return {
+    code: known ? err.code : full ? 'too-large' : 'internal',
+    message: known
+      ? err.message
+      : full
+        ? 'This file is too large to process in one go. Split it into parts and try again.'
+        : '',
+    detail,
+  };
+}
+
 // Inside the app this file is a utility process; under plain Node it is just a module.
-const port = (process as any).parentPort;
+const port = typeof process === 'undefined' ? null : (process as any).parentPort;
 if (port) {
   port.on('message', async (e: any) => {
     const { id, op, args } = e.data;
@@ -76,22 +94,7 @@ if (port) {
       });
       port.postMessage({ id, type: 'done', result });
     } catch (err: any) {
-      const known = err instanceof UserError,
-        detail = String(err?.stack ?? err);
-      const full =
-        !known &&
-        /malloc[^\n]*failed|out of memory|cannot enlarge memory|array buffer allocation failed/i.test(detail);
-      port.postMessage({
-        id,
-        type: 'error',
-        code: known ? err.code : full ? 'too-large' : 'internal',
-        message: known
-          ? err.message
-          : full
-            ? 'This file is too large to process in one go. Split it into parts and try again.'
-            : '',
-        detail,
-      });
+      port.postMessage({ id, type: 'error', ...describe(err) });
     }
   });
 }

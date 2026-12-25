@@ -1,11 +1,5 @@
-import { createRequire } from 'node:module';
-import path from 'node:path';
-import fs from 'node:fs';
+import { ghostscriptModule, qpdfModule } from './load.ts';
 import { UserError } from './mu.ts';
-
-const require = createRequire(import.meta.url);
-/** Files inside app.asar are readable, but WASM loaders are happier with the unpacked copy. */
-const real = (p: string) => p.replace(/app\.asar([\\/])/, 'app.asar.unpacked$1');
 
 type Files = Record<string, Uint8Array>;
 export type RunResult = {
@@ -15,17 +9,10 @@ export type RunResult = {
   list: (dir: string) => string[];
 };
 
-let qpdfFactory: any;
 export async function qpdf(files: Files, args: string[]): Promise<RunResult> {
-  qpdfFactory ??= require('@neslinesli93/qpdf-wasm');
-  const wasm = real(path.join(path.dirname(require.resolve('@neslinesli93/qpdf-wasm')), 'qpdf.wasm'));
   const log: string[] = [];
-  const M = await (qpdfFactory.default ?? qpdfFactory)({
-    locateFile: () => wasm,
-    noInitialRun: true,
-    print: (s: string) => log.push(s),
-    printErr: (s: string) => log.push(s),
-  });
+  const line = (s: string) => log.push(s);
+  const M = await qpdfModule({ noInitialRun: true, print: line, printErr: line });
   return exec(M, files, args, log);
 }
 
@@ -44,20 +31,17 @@ export async function qpdfOk(files: Files, args: string[], out = '/out.pdf'): Pr
   );
 }
 
-let gsLoad: any;
 export async function ghostscript(
   files: Files,
   args: string[],
   onLine?: (s: string) => void,
 ): Promise<RunResult> {
-  if (!gsLoad) gsLoad = (await import('@okathira/ghostpdl-wasm')).default;
-  const wasm = real(path.join(path.dirname(require.resolve('@okathira/ghostpdl-wasm')), 'gs.wasm'));
   const log: string[] = [];
   const line = (s: string) => {
     log.push(s);
     onLine?.(s);
   };
-  const M = await gsLoad({ wasmBinary: fs.readFileSync(wasm), print: line, printErr: line });
+  const M = await ghostscriptModule({ print: line, printErr: line });
   return exec(M, files, args, log);
 }
 

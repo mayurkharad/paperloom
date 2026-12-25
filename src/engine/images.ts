@@ -1,9 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import { heif } from './load.ts';
 import { mupdf, openPath, readBytes, savePath, UserError, RGB, GRAY, type Progress } from './mu.ts';
-
-const require = createRequire(import.meta.url);
 
 /** EXIF orientation (1-8) from a JPEG, 1 when absent. */
 export function jpegOrientation(b: Uint8Array): number {
@@ -33,7 +31,7 @@ export function jpegOrientation(b: Uint8Array): number {
 }
 
 async function decodeHeic(bytes: Uint8Array): Promise<mupdf.Image> {
-  const libheif = require('libheif-js/wasm-bundle');
+  const libheif = await heif();
   const imgs = new libheif.HeifDecoder().decode(bytes);
   if (!imgs.length) throw new UserError('image', 'This HEIC photo could not be read.');
   const im = imgs[0];

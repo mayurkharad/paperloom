@@ -1,10 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
-import { createRequire } from 'node:module';
+import { bergamot } from './load.ts';
 import { UserError, type Progress } from './mu.ts';
 
-const require = createRequire(import.meta.url);
 type Pack = { dir: string };
 const GEMM: Record<string, string> = {
   int8_prepare_a: 'int8PrepareAFallback',
@@ -18,46 +16,28 @@ const GEMM: Record<string, string> = {
 
 let modPromise: Promise<any> | null = null;
 function load(): Promise<any> {
-  return (modPromise ??= new Promise((resolve, reject) => {
-    const dir = path
-      .join(path.dirname(require.resolve('@browsermt/bergamot-translator/package.json')), 'worker')
-      .replace(/app\.asar([\\/])/, 'app.asar.unpacked$1');
-    const wasm = fs.readFileSync(path.join(dir, 'bergamot-translator-worker.wasm'));
-    const Module: any = {
-      wasmBinary: wasm,
-      print: () => {},
-      printErr: () => {},
-      onAbort: (e: any) => reject(new Error(String(e))),
-      instantiateWasm(info: any, accept: any) {
-        const gemm = Object.fromEntries(
-          Object.entries(GEMM).map(([k, name]) => [k, (...a: any[]) => Module.asm[name](...a)]),
-        );
-        WebAssembly.instantiate(wasm, { ...info, wasm_gemm: gemm })
-          .then(({ instance }: any) => accept(instance))
-          .catch(reject);
-        return {};
-      },
-      onRuntimeInitialized: () => resolve(Module),
-    };
-    // The glue script expects a worker-like global with `Module` already defined.
-    const box: any = {
-      Module,
-      console,
-      WebAssembly,
-      TextDecoder,
-      TextEncoder,
-      performance,
-      setTimeout,
-      clearTimeout,
-      URL,
-      crypto: globalThis.crypto,
-      importScripts: () => {},
-      location: { href: 'file:///w.js' },
-    };
-    box.self = box;
-    box.globalThis = box;
-    vm.runInNewContext(fs.readFileSync(path.join(dir, 'bergamot-translator-worker.js'), 'utf8'), box);
-  }));
+  return (modPromise ??= bergamot().then(
+    ({ wasm, start }) =>
+      new Promise((resolve, reject) => {
+        const Module: any = {
+          wasmBinary: wasm,
+          print: () => {},
+          printErr: () => {},
+          onAbort: (e: any) => reject(new Error(String(e))),
+          instantiateWasm(info: any, accept: any) {
+            const gemm = Object.fromEntries(
+              Object.entries(GEMM).map(([k, name]) => [k, (...a: any[]) => Module.asm[name](...a)]),
+            );
+            WebAssembly.instantiate(wasm as BufferSource, { ...info, wasm_gemm: gemm })
+              .then(({ instance }: any) => accept(instance))
+              .catch(reject);
+            return {};
+          },
+          onRuntimeInitialized: () => resolve(Module),
+        };
+        start(Module);
+      }),
+  ));
 }
 
 const models = new Map<string, any>();
