@@ -5,6 +5,7 @@ import qpdfWasm from '@neslinesli93/qpdf-wasm/dist/qpdf.wasm?url';
 import gsWasm from '@okathira/ghostpdl-wasm/gs.wasm?url';
 import tesseractWorker from 'tesseract.js/dist/worker.min.js?url';
 import tesseractCore from 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js?url';
+import { FarWorker } from './far-worker.ts';
 import { kept } from './shims/fs.ts';
 import { dirAt } from './shims/url.ts';
 
@@ -36,6 +37,7 @@ export async function bergamot(): Promise<{ wasm: Uint8Array; start: (Module: an
 export async function tesseract() {
   // its own worker fetches the language data, so that has to be in place
   await kept();
+  (self as any).Worker = FarWorker;
   const { createWorker, createScheduler } = (await import('tesseract.js/dist/tesseract.esm.min.js'))
     .default as any;
   return {

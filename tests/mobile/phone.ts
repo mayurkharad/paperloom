@@ -229,7 +229,19 @@ export class Phone {
     const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at: [number, number][]) =>
       cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at.map(([x, y], id) => ({ x, y, id })) });
     await send('touchStart', steps[0]);
-    for (const s of steps.slice(1)) await send('touchMove', s);
+    // At a person's speed. A jump within a millisecond counts as a throw, and Chrome then drops the next tap.
+    for (let i = 1; i < steps.length; i++)
+      for (let k = 1; k <= 6; k++) {
+        await this.page.waitForTimeout(16);
+        const part = (from: number, to: number) => from + ((to - from) * k) / 6;
+        await send(
+          'touchMove',
+          steps[i].map(([x, y], n) => {
+            const [fx, fy] = steps[i - 1][n] ?? [x, y];
+            return [part(fx, x), part(fy, y)];
+          }),
+        );
+      }
     await send('touchEnd', []);
     await cdp.detach();
   }

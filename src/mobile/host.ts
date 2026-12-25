@@ -115,6 +115,7 @@ class Helper {
   private w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
   private open = new Map<number, { ok: (v: any) => void; no: (e: any) => void }>();
   private n = 0;
+  private others = new Set<Worker>();
   dead = false;
   private awake!: () => void;
   /** The engine loads its WebAssembly first; anything sent before that would be lost. */
@@ -122,6 +123,7 @@ class Helper {
   constructor() {
     this.w.onmessage = async ({ data: m }) => {
       if (m.type === 'ready') this.awake();
+      else if (m.type === 'spawn') this.spawn(m.url, m.port);
       else if (m.type === 'event') emit(...(m.args as [string]));
       else if (m.type === 'ask') {
         const r = await questions[m.what](m.args).then(
@@ -145,6 +147,19 @@ class Helper {
       );
     };
   }
+  /** Starts a worker for the engine, see far-worker.ts. */
+  private spawn(url: string, port: MessagePort) {
+    if (this.dead) return;
+    const w = new Worker(url);
+    this.others.add(w);
+    w.onmessage = ({ data }) => port.postMessage({ data });
+    w.onerror = (e) => port.postMessage({ error: e.message || 'A part of the app did not start.' });
+    port.onmessage = ({ data: m }) => {
+      if (!('end' in m)) return w.postMessage(m.data);
+      w.terminate();
+      this.others.delete(w);
+    };
+  }
   private take(id: number) {
     const x = this.open.get(id);
     this.open.delete(id);
@@ -160,6 +175,8 @@ class Helper {
   stop(why: Error) {
     this.dead = true;
     this.w.terminate();
+    for (const w of this.others) w.terminate();
+    this.others.clear();
     for (const x of this.open.values()) x.no(why);
     this.open.clear();
   }
