@@ -189,7 +189,7 @@ async function phone(to: string) {
   await paint(
     1024,
     500,
-    `<style>@font-face{font-family:I;src:${font};font-weight:400 700}</style><div style="background:#2666ab;height:100%;display:flex;align-items:center;gap:52px;padding:0 84px;font-family:I;color:#fff"><div style="width:200px;flex:none">${bars}</div><div><div style="font-size:76px;font-weight:680;letter-spacing:-.02em">Paperloom</div><div style="font-size:34px;line-height:1.35;color:#d6e8fa">Every PDF tool,<br>on your own phone</div></div></div>`,
+    `<style>@font-face{font-family:I;src:${font};font-weight:400 700}</style><div style="background:#2666ab;height:100%;display:flex;align-items:center;gap:52px;padding:0 84px;font-family:I;color:#fff"><div style="width:200px;flex:none">${bars}</div><div><div style="font-size:76px;font-weight:680;letter-spacing:-.02em">Paperloom</div><div style="font-size:34px;line-height:1.35;color:#d6e8fa">Your PDF tools,<br>on your own phone</div></div></div>`,
     'banner-1024x500',
   );
 }
