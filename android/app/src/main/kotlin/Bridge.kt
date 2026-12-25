@@ -35,6 +35,7 @@ class Bridge(private val activity: MainActivity, page: WebView, private val file
     private val pages = PageMaker(activity, files)
     private var line: JavaScriptReplyProxy? = null
     private var awake = false
+    private var closed = false
     private var arrived = listOf<String>()
     private var bringing = 0
     private var target: Files.Target? = null
@@ -52,7 +53,8 @@ class Bridge(private val activity: MainActivity, page: WebView, private val file
 
     init {
         WebViewCompat.addWebMessageListener(page, "PaperloomNative", ORIGINS) { _, message, origin, isMainFrame, reply ->
-            if (isMainFrame && origin.toString() == Web.ORIGIN) {
+            // a last message can still be on its way when the screen closes
+            if (!closed && isMainFrame && origin.toString() == Web.ORIGIN) {
                 line = reply
                 receive(message)
             }
@@ -60,6 +62,10 @@ class Bridge(private val activity: MainActivity, page: WebView, private val file
     }
 
     fun close() {
+        if (closed) return
+        closed = true
+        awake = false
+        line = null
         writer.execute { target?.drop() }
         writer.shutdown()
         workers.shutdown()
@@ -79,7 +85,7 @@ class Bridge(private val activity: MainActivity, page: WebView, private val file
 
     /** Documents from other apps. They wait here until the page can show them. */
     fun bring(uris: List<Uri>) {
-        if (uris.isEmpty()) return
+        if (closed || uris.isEmpty()) return
         bringing++
         workers.execute {
             val paths = uris.mapNotNull { runCatching { files.receive(it) }.getOrNull() }

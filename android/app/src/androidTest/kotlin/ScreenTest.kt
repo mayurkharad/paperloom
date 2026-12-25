@@ -71,6 +71,14 @@ class ScreenTest {
     }
 
     @Test
+    fun closingInTheMiddleOfWorkIsSafe() = repeat(3) {
+        open { phone, _ ->
+            phone.waitFor("document.querySelector('.home')", 60)
+            phone.js("setInterval(()=>{for(let i=0;i<40;i++)PaperloomNative.postMessage(JSON.stringify({id:9000000+i,op:'store-wait',args:{}}))},1)")
+        }
+    }
+
+    @Test
     fun chooseMergeAndShare() {
         val a = download("ledger.pdf", "Tide ledger.pdf", "application/pdf")
         val b = download("report.pdf", "Quay report.pdf", "application/pdf")
