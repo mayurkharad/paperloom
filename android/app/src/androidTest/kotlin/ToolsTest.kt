@@ -8,6 +8,10 @@ import org.junit.runners.Parameterized
 /** Every tool, on a real Android system. The checks themselves are in tests/mobile/device.js. */
 @RunWith(Parameterized::class)
 class ToolsTest(private val check: String) {
+    init {
+        Watch.start()
+    }
+
     // Android's test runner closes every open screen between two tests, so each check opens the app anew
     @Test
     fun works() {

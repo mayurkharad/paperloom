@@ -24,6 +24,10 @@ class ScreenTest {
     private val tests = InstrumentationRegistry.getInstrumentation()
     private val app: Context = tests.targetContext
 
+    init {
+        Watch.start()
+    }
+
     /** A document in Downloads, the way another app would hand it over. */
     private fun download(sample: String, name: String, type: String): Uri {
         val row = ContentValues().apply {
