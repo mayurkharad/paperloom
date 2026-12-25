@@ -1,10 +1,10 @@
 import { baseName, extOf } from '../shared/tools';
-import { fileAt, statAt } from './shims/url';
+import { fileAt, partAt, statAt } from './shims/url';
 
 /**
  * Stands between the screens and Android. On a computer the screens talk to Electron through
  * `window.paperloom`; here the same calls are answered by a worker that holds the PDF engine, and by
- * a small Android bridge (android/app/src/main/java/.../Bridge.kt) for files, sharing and printing.
+ * a small Android bridge (android/app/src/main/kotlin/Bridge.kt) for files, sharing and printing.
  */
 type Reply = { ok: true; value: any } | { ok: false; code: string; message: string };
 class Fail extends Error {
@@ -63,6 +63,18 @@ const load = async (p: string) => {
   return new Uint8Array(await r.arrayBuffer());
 };
 const stat = async (p: string): Promise<{ size: number; at: number }> => (await fetch(statAt(p))).json();
+
+// Android's web view cuts a range out of whatever it is given, even when it is that range already.
+// So the parts PDF.js asks for go into the address instead of a header.
+const plainFetch = window.fetch.bind(window);
+window.fetch = (what, o) => {
+  const head = new Headers(o?.headers);
+  const range = head.get('range');
+  if (!range || (typeof what === 'object' && 'method' in what) || !String(what).includes('/~file/'))
+    return plainFetch(what, o);
+  head.delete('range');
+  return plainFetch(partAt(String(what), range), { ...o, headers: head });
+};
 
 // ---- the engine
 async function picture(bytes: Uint8Array, mime: string): Promise<Uint8Array | null> {

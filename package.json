@@ -41,6 +41,7 @@
     "dist:win": "electron-vite build && electron-builder --win --publish never",
     "dist:mac": "electron-vite build && electron-builder --mac --publish never",
     "build:mobile": "vite build --config vite.mobile.config.ts",
+    "build:android": "npm run build:mobile && node scripts/android-assets.mjs",
     "test:mobile": "npm run build:mobile && node --test tests/mobile.test.ts"
   },
   "dependencies": {

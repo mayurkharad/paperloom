@@ -38,7 +38,10 @@ const swap = (): Plugin => ({
   /** Plain scripts that expect globals become a function that receives them, so nothing needs eval. */
   load(id) {
     if (!id.endsWith('?wrapped')) return;
-    const code = fs.readFileSync(id.replace('?wrapped', ''), 'utf8');
+    const code = fs
+      .readFileSync(id.replace('?wrapped', ''), 'utf8')
+      // inside a module, `this` is no longer the global object these scripts count on
+      .replace(/\bvar global_object = this;/, 'var global_object = globalThis;');
     return `export default function run(globals) { return inner(globals.Module, globals.importScripts, globals.location); }
 function inner(Module, importScripts, location) {${code}
 ;return { Module };}`;

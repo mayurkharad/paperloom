@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Paperloom</string>
+    <string name="open_with">Open with Paperloom</string>
+    <string name="share">Share</string>
+    <string name="old_webview_title">One update is needed</string>
+    <string name="old_webview_text">Paperloom draws its pages with Android System WebView, and the version on this phone is too old. Update it in the Play Store, then open Paperloom again.</string>
+    <string name="old_webview_button">Open Play Store</string>
+</resources>

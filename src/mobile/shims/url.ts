@@ -5,6 +5,8 @@ export const code = (s: string) =>
     .replace(/\//g, '_')
     .replace(/=+$/, '');
 export const fileAt = (p: string) => `/~file/${code(p)}/x`;
+/** Only a part of a file: its first and last byte. */
+export const partAt = (url: string, range: string) => `${url}?r=${range.replace('bytes=', '')}`;
 export const statAt = (p: string) => `/~stat/${code(p)}/x`;
 export const listAt = (p: string) => `/~list/${code(p)}/x`;
 /** A folder, to which a file name can be added. */

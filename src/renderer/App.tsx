@@ -133,10 +133,10 @@ export function App() {
       setPlatform(r.platform);
       setVersion(r.version);
       document.documentElement.dataset.theme = r.dark ? 'dark' : 'light';
-      if (r.files.length) openDocs(r.files);
+      if (r.files.length) openFiles(r.files);
     });
     const offs = [
-      on('open-files', (p: string[]) => openDocs(p)),
+      on('open-files', (p: string[]) => openFiles(p)),
       on('theme', (d: boolean) => {
         document.documentElement.dataset.theme = d ? 'dark' : 'light';
       }),

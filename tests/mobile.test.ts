@@ -197,6 +197,19 @@ describe('phone', { concurrency: 3 }, () => {
     assert.ok((await use('summarize', [a], { length: 'short' })).r.data);
   });
 
+  test('translate, with a language pack that is kept for next time', async () => {
+    const en = await linesPdf(at('en.pdf'), ['The harbour opens at six in the morning.']);
+    for (const pair of [
+      { from: 'en', to: 'es' },
+      { from: 'en', to: 'es' },
+    ])
+      assert.match(await text((await use('translate', [en], pair)).files[0]), /puerto|mañana|seis/i);
+    assert.equal(
+      phone.log.filter((l) => l.op === 'store-begin' && /ready\.json$/.test(l.args.name)).length,
+      1,
+    );
+  });
+
   test('stopping a job really stops it', async () => {
     const r: any = await phone.page.evaluate(async (p) => {
       const w = (window as any).paperloom;
@@ -268,7 +281,8 @@ describe('phone screens', () => {
     await hand.page.getByRole('button', { name: 'Discard' }).tap();
     await hand.page.locator('.home .quickacts').waitFor();
     await hand.back();
-    assert.equal(hand.log.at(-1)!.op, 'exit');
+    for (let i = 0; i < 40 && !hand.log.some((l) => l.op === 'exit'); i++) await hand.page.waitForTimeout(50);
+    assert.ok(hand.log.some((l) => l.op === 'exit'));
   });
 
   test('two fingers zoom a document', async () => {

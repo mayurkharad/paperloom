@@ -1,0 +1,103 @@
+name: Android
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: 9.6.0 }
+      - run: npm ci --ignore-scripts
+      - run: npm run build:android
+      - name: Build
+        working-directory: android
+        run: gradle --console=plain assembleDebug assembleDebugAndroidTest assembleTrial bundleRelease lintRelease
+      - name: Collect
+        run: |
+          mkdir -p apks
+          cd android/app/build/outputs
+          cp apk/debug/*.apk ../../../../apks/debug.apk
+          cp apk/androidTest/debug/*.apk ../../../../apks/test.apk
+          cp apk/trial/*.apk ../../../../apks/paperloom.apk
+          cp bundle/release/*.aab ../../../../apks/paperloom-unsigned.aab
+          ls -l ../../../../apks
+      - uses: actions/upload-artifact@v7
+        with: { name: apks, path: apks, compression-level: 0, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: lint, path: android/app/build/reports/lint-results-release.html }
+
+  phone:
+    needs: app
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 36, kind: full }
+          - { api: 35, kind: full }
+          # its web view is from 2019, so the app has to say that an update is needed
+          - { api: 29, kind: old }
+    name: phone (Android API ${{ matrix.api }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: apks, path: apks }
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 6144M
+          disk-size: 8G
+          script: bash scripts/android-try.sh ${{ matrix.kind }} apks
+      - name: Put the pictures on one sheet
+        if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick > /dev/null
+          montage shots/*.png -resize 420x900 -geometry +10+10 -tile 8x phone-${{ matrix.api }}.png
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { path: 'phone-${{ matrix.api }}.png', archive: false }
+
+  security:
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Known problems in the packages
+        run: npm audit --package-lock-only --audit-level=high
+      - uses: actions/download-artifact@v8
+        with: { name: apks, path: apks }
+      - name: Scan the finished app with MobSF
+        run: bash scripts/android-scan.sh apks/paperloom.apk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: security, path: scan }

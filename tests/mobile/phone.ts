@@ -1,6 +1,6 @@
 /**
  * Stands in for the Android side, so the phone version can be tested in a desktop browser.
- * It answers the same messages and addresses as android/app/src/main/java/.../Bridge.kt and Files.kt.
+ * It answers the same messages and addresses as android/app/src/main/kotlin/Bridge.kt and Files.kt.
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -146,7 +146,8 @@ export class Phone {
       return void (fs.existsSync(f) ? r.end(fs.readFileSync(f)) : r.writeHead(404).end());
     }
     if (kind === '~net') {
-      if (!HOSTS.includes(new URL(target).hostname)) return void r.writeHead(403).end();
+      if (!HOSTS.includes(new URL(target).hostname) || !target.startsWith('https:'))
+        return void r.writeHead(403).end();
       const got = await fetch(target);
       return void r.writeHead(got.status).end(Buffer.from(await got.arrayBuffer()));
     }
@@ -169,7 +170,8 @@ export class Phone {
       kind === '~file' ? this.real(target) : path.join(WEB, u.pathname === '/' ? 'index.html' : u.pathname);
     if (!file || !fs.existsSync(file)) return void r.writeHead(404).end();
     const size = fs.statSync(file).size;
-    const m = /bytes=(\d+)-(\d*)/.exec(q.headers.range ?? '');
+    if (q.headers.range) return void r.writeHead(400).end(); // the app never sends this, see host.ts
+    const m = /^(\d+)-(\d*)$/.exec(u.searchParams.get('r') ?? '');
     const from = m ? +m[1] : 0,
       to = m?.[2] ? Math.min(+m[2], size - 1) : size - 1;
     r.writeHead(m ? 206 : 200, {

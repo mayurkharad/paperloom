@@ -70,7 +70,7 @@ self.onmessage = async ({ data: m }: MessageEvent) => {
       id: m.id,
       code: String(e?.code ?? 'internal'),
       message: e instanceof ToolError ? e.message : 'Something went wrong. Please try again.',
-      detail: String(e?.stack ?? e),
+      detail: String(e?.detail ?? e?.stack ?? e),
     });
   }
 };
