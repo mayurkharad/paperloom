@@ -5,6 +5,8 @@ directories: { output: dist, buildResources: build }
 electronLanguages: [en-US]
 compression: normal
 npmRebuild: false
+publish: null
+beforePack: scripts/before-pack.mjs
 files:
   - out/**
   - package.json
