@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs on an emulator started by .github/workflows/android.yml: installs the app, runs its tests, takes pictures.
-# Use: android-try.sh full|old|cold|quiet <folder with the apk files>
+# Use: android-try.sh full|old <folder with the apk files>
 set -u
 kind=$1 apks=$2 app=io.github.mayurkharad.paperloom
 mkdir -p shots
@@ -27,22 +27,6 @@ settle() {
   done
   echo "load before the tests: $load"
 }
-
-# only the first start, a few times over, on a phone that is still busy (cold) or no longer (quiet)
-if [ "$kind" = cold ] || [ "$kind" = quiet ]; then
-  [ "$kind" = quiet ] && settle
-  adb install -r -g "$apks/debug.apk" && adb install -r -g "$apks/test.apk" || exit 1
-  for n in 1 2 3 4 5; do
-    echo "--- start $n, load $(adb shell cat /proc/loadavg)"
-    adb logcat -c
-    timeout 120 adb shell am instrument -w -r -e class "$app.ScreenTest#aSharedPictureOpensImageToPdf" "$app.test/androidx.test.runner.AndroidJUnitRunner" > part.txt 2>&1
-    grep -qE "^OK \(" part.txt && echo "start $n: fine" || { note "start $n" "$(grep -m1 longMsg part.txt || tail -1 part.txt)"; adb logcat -d | grep -E "ActivityManager|ActivityTaskManager|InputDispatcher|WindowManager|Choreographer|paperloom" | tail -60 | cut -c1-260; }
-    grep -m3 -E "stack=|still not true" part.txt | cut -c1-500
-    stuck 200 | grep -A1 "stuck for"
-    adb shell pm clear "$app"
-  done
-  exit $failed
-fi
 
 if [ "$kind" = full ]; then
   settle
