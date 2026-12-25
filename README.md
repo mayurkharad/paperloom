@@ -26,23 +26,23 @@ Most PDF chores are small: join two files, fix a date, sign a page, send somethi
 
 ## What it does
 
-|                      |                                                                                                                                         |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **View**             | Several PDFs at once, page thumbnails, contents, search, two-page view, dark pages, printing                                            |
-| **Organize**         | Merge, split, organize, extract, remove and rotate pages, crop                                                                          |
-| **Optimize**         | Compress, repair, OCR                                                                                                                   |
-| **Convert to PDF**   | Word, PowerPoint, Excel, images (including iPhone photos), HTML, paper scanned with your camera                                         |
-| **Convert from PDF** | Word, PowerPoint, Excel, images, Markdown, PDF/A                                                                                        |
-| **Edit**             | Change text in place, draw, highlight, add images, sign by hand or with a certificate, fill in and build forms, page numbers, watermark |
-| **Security**         | Protect, unlock, redact                                                                                                                 |
-| **Insights**         | Compare, summarize, translate                                                                                                           |
-| **Workflows**        | Save several steps as one and run them on many files                                                                                    |
+|                      |                                                                                                                                               |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **View**             | Several PDFs at once, page thumbnails, contents, search, two-page view, dark pages, printing                                                  |
+| **Organize**         | Merge, split, organize, extract, remove and rotate pages                                                                                      |
+| **Optimize**         | Compress, repair, OCR                                                                                                                         |
+| **Convert to PDF**   | Word, PowerPoint, Excel, images (including iPhone photos), HTML, paper scanned with your camera                                               |
+| **Convert from PDF** | Word, PowerPoint, Excel, images, Markdown, PDF/A                                                                                              |
+| **Edit**             | Change text in place, draw, highlight, add images, sign by hand or with a certificate, fill in and build forms, page numbers, watermark, crop |
+| **Security**         | Protect, unlock, redact                                                                                                                       |
+| **Review**           | Compare, summarize, translate                                                                                                                 |
+| **Workflows**        | Save several steps as one and run them on many files                                                                                          |
 
 The Android app has the same tools except Word, PowerPoint and Excel to PDF, which need an Office engine too large for a phone.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/viewer.png" alt="Reading a report with page thumbnails and three documents open in tabs"></td>
+    <td width="50%"><img src="docs/images/viewer.png" alt="Reading a report, with three documents open in tabs"></td>
     <td width="50%"><img src="docs/images/compare.png" alt="Two versions of an agreement side by side with the changed words listed"></td>
   </tr>
   <tr>
@@ -116,7 +116,7 @@ cd android
 gradle assembleDebug
 ```
 
-`npm run test:mobile` tries the phone version in a phone-sized browser window. The **Android** workflow on GitHub builds the app, runs every tool on Android 15 and 16, and scans the finished app with [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF).
+`npm run test:mobile` tries the phone version in a phone-sized browser window. The **Android** workflow on GitHub builds the app, runs every tool on Android 10, 15 and 16, and scans the finished app with [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF).
 
 ### How it fits together
 
