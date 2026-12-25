@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
+import { setTimeout } from 'node:timers/promises';
 import { _electron, type ElectronApplication, type Page } from 'playwright-core';
 import { run } from '../src/engine/index.ts';
 import { textPdf, wordFile, workspace } from './fixtures.ts';
@@ -38,6 +39,26 @@ async function use(tool: string, files: string[]) {
     .filter((f) => !before.has(f))
     .map((f) => path.join(at('saved'), f));
 }
+
+/** Run a tool directly, without its page. */
+async function start(id: string, tool: string, file: string) {
+  await app.evaluate(({ ipcMain }, f) => void ipcMain.emit('grant', null, f), file);
+  const running = page.evaluate(
+    (job) => (window as any).paperloom.call('run', ...job),
+    [id, tool, [{ path: file }], {}],
+  );
+  return { result: () => running };
+}
+
+/** End the Office engine as if it had crashed. Returns how many were running. */
+const stopOfficeEngine = () =>
+  app.evaluate(() => {
+    const running = (process as any)
+      ._getActiveHandles()
+      .filter((h: any) => h.spawnargs?.some((a: string) => a.includes('subprocess.worker')));
+    running.forEach((h: any) => h.kill('SIGKILL'));
+    return running.length as number;
+  });
 
 describe('app', () => {
   before(async () => {
@@ -86,6 +107,25 @@ describe('app', () => {
     const [pdf] = await use('word-to-pdf', [await wordFile(at('letter.docx'))]);
     const text = await run('text', { path: pdf }, () => {});
     assert.match(text.join(' '), /harbour office keeps a daily ledger/);
+  });
+
+  test('the Office engine starts again if it stops halfway', async () => {
+    const working = await start('halfway', 'word-to-pdf', await wordFile(at('long.docx'), 1500));
+    await setTimeout(600);
+    assert.equal(await stopOfficeEngine(), 1);
+    const { value } = await working.result();
+    assert.deepEqual(value.errors, []);
+    assert.equal(value.outputs.length, 1);
+  });
+
+  test('cancelling one job leaves a Word conversion alone', async () => {
+    const working = await start('letter', 'word-to-pdf', at('letter.docx'));
+    const other = await start('other', 'compress', at('ledger.pdf'));
+    await page.evaluate(() => (window as any).paperloom.call('cancel', 'other'));
+    await other.result();
+    const { value } = await working.result();
+    assert.deepEqual(value.errors, []);
+    assert.equal(value.outputs.length, 1);
   });
 
   test('turning a PDF into a Word file', async () => {

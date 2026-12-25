@@ -16,3 +16,5 @@ Paperloom is free software under the GNU Affero General Public License 3.0 or la
 | pdf-lib, docx, PptxGenJS, ExcelJS, JSZip, diff, node-forge, qrcode, React, Lucide, Anthropic SDK | Various                           | MIT, ISC, BSD-3-Clause       |
 | Instrument Sans, Caveat, Dancing Script, Sacramento                                              | Typefaces                         | SIL Open Font License 1.1    |
 | Homemade Apple                                                                                   | Typeface                          | Apache-2.0                   |
+
+The LibreOffice build is changed in one place, by `scripts/patch-office.mjs`, which says what and why.

@@ -39,7 +39,7 @@ export function cancelJob(id: string) {
   if (!j) return;
   j.cancelled = true;
   j.engine.stop();
-  stopOffice();
+  stopOffice(id);
 }
 export const tempRoot = () => {
   const d = path.join(app.getPath('temp'), 'paperloom-work');
@@ -718,7 +718,7 @@ const H: Record<string, Handler> = {
 const office: Handler = async (files, _o, c) => {
   const f = files[0],
     out = c.tmp('pdf');
-  await officeToPdf(f.path, out, c.label);
+  await officeToPdf(c.job, f.path, out, c.label);
   return { drafts: [{ file: out, name: `${stem(f.path)}.pdf`, from: f.path }] };
 };
 H['word-to-pdf'] = H['ppt-to-pdf'] = H['excel-to-pdf'] = office;

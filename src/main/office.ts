@@ -9,15 +9,14 @@ const root = () =>
   app.isPackaged
     ? path.join(process.resourcesPath, 'soffice')
     : path.join(app.getAppPath(), 'node_modules', '@matbee', 'libreoffice-converter');
-let child: ChildProcess | null = null;
-let ready: Promise<void> | null = null;
-let idle: NodeJS.Timeout | null = null;
-const pending = new Map<string, { ok: (v: any) => void; no: (e: Error) => void }>();
 
-function start(): Promise<void> {
-  if (ready) return ready;
-  ready = new Promise<void>((ok, no) => {
-    const c = fork(path.join(root(), 'dist', 'subprocess.worker.cjs'), [], {
+/** One run of the Office engine, in its own process. A new one replaces it as soon as anything goes wrong. */
+class Office {
+  private waiting = new Map<string, { ok: (v: any) => void; no: (e: Error) => void }>();
+  private child: ChildProcess;
+  readonly started: Promise<void>;
+  constructor() {
+    this.child = fork(path.join(root(), 'dist', 'subprocess.worker.cjs'), [], {
       env: {
         ...process.env,
         ELECTRON_RUN_AS_NODE: '1',
@@ -27,52 +26,81 @@ function start(): Promise<void> {
       stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
       serialization: 'advanced',
     });
-    child = c;
-    c.on('message', (m: any) => {
-      if (m.type === 'ready') send('init', { includeSystemFonts: true }).then(() => ok(), no);
-      else if (m.type === 'error') no(new Error(m.error));
-      else if (m.type === 'response') {
-        const w = pending.get(m.id);
-        pending.delete(m.id);
-        if (m.success) w?.ok(m.data);
-        else w?.no(new Error(m.error));
-      }
+    this.started = this.answer('ready').then(() => this.ask('init', { includeSystemFonts: true }));
+    this.started.catch(() => {});
+    this.child.on('message', (m: any) => {
+      if (m.type === 'error') return this.stop(new Error(m.error));
+      const id = m.type === 'ready' ? 'ready' : m.id;
+      const w = this.waiting.get(id);
+      this.waiting.delete(id);
+      if (m.type === 'ready' || m.success) w?.ok(m.data);
+      else w?.no(new Error(m.error));
     });
-    c.on('exit', () => {
-      if (child === c) {
-        child = null;
-        ready = null;
-      }
-      for (const w of pending.values()) w.no(new ToolError('cancelled', 'Stopped.'));
-      pending.clear();
-      no(new Error('Office engine stopped'));
-    });
-    c.on('error', no);
-  });
-  ready.catch(() => stopOffice());
-  return ready;
-}
-function send(type: string, payload: any): Promise<any> {
-  return new Promise((ok, no) => {
+    this.child.on('exit', () => this.stop(new Error('The Office engine closed.')));
+    this.child.on('error', (e) => this.stop(e));
+  }
+  private answer(id: string) {
+    return new Promise<any>((ok, no) => this.waiting.set(id, { ok, no }));
+  }
+  ask(type: string, payload: any) {
     const id = randomUUID();
-    pending.set(id, { ok, no });
-    child?.send({ type, id, payload });
-  });
+    const reply = this.answer(id);
+    this.child.send({ type, id, payload }, (e) => e && this.stop(e));
+    return reply;
+  }
+  stop(why: Error) {
+    if (office === this) office = null;
+    for (const w of this.waiting.values()) w.no(why);
+    this.waiting.clear();
+    this.child.kill('SIGKILL');
+  }
 }
-export function stopOffice() {
-  const c = child;
-  child = null;
-  ready = null;
-  c?.kill();
+let office: Office | null = null;
+let busyWith: string | null = null;
+let turn: Promise<unknown> = Promise.resolve();
+let idle: NodeJS.Timeout | null = null;
+
+const cancelled = () => new ToolError('cancelled', 'Stopped.');
+
+/** Stop the engine, or only stop it if it is working on this job. */
+export function stopOffice(job?: string) {
+  if (!job || job === busyWith) office?.stop(cancelled());
+}
+
+/** Wait for the engine, but not forever: an engine that goes quiet is stopped. */
+async function within<T>(minutes: number, engine: Office, work: Promise<T>): Promise<T> {
+  const timer = setTimeout(() => engine.stop(new Error('timeout')), minutes * 60_000);
+  try {
+    return await work;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Convert a Word, Excel or PowerPoint file (and their open-format cousins) to PDF. */
-export async function officeToPdf(
+export function officeToPdf(
+  job: { id: string; cancelled: boolean },
   input: string,
   output: string,
   onStage: (s: string) => void,
 ): Promise<void> {
-  if (idle) clearTimeout(idle);
+  // the engine works on one document at a time
+  const mine = turn.then(async () => {
+    if (job.cancelled) throw cancelled();
+    if (idle) clearTimeout(idle);
+    busyWith = job.id;
+    try {
+      await convert(input, output, onStage);
+    } finally {
+      busyWith = null;
+      idle = setTimeout(() => stopOffice(), 180_000);
+    }
+  });
+  turn = mine.catch(() => {});
+  return mine;
+}
+
+async function convert(input: string, output: string, onStage: (s: string) => void) {
   const data = fs.readFileSync(input);
   if (!data.length) throw new ToolError('empty', 'This file is empty.');
   const ext = path.extname(input).slice(1).toLowerCase();
@@ -89,31 +117,38 @@ export async function officeToPdf(
     pptm: 'pptx',
     ppsx: 'pptx',
   };
+  const megabytes = data.length / 1048576;
   for (let attempt = 0; ; attempt++) {
+    const patience = attempt ? 4 : 1;
     try {
-      onStage(ready ? 'Converting' : 'Starting the Office engine');
-      await start();
+      onStage(office ? 'Converting' : 'Starting the Office engine');
+      const engine = (office ??= new Office());
+      await within(patience, engine, engine.started);
       onStage('Converting');
-      const out = await send('convert', {
+      const work = engine.ask('convert', {
         inputData: new Uint8Array(data),
         inputExt: alias[ext] ?? ext,
         outputFormat: 'pdf',
         filterOptions: '',
       });
-      const pdf = Buffer.from(out);
+      const pdf = Buffer.from(await within(patience * (3 + megabytes), engine, work));
       if (pdf.subarray(0, 5).toString() !== '%PDF-') throw new Error('no output');
       fs.writeFileSync(output, pdf);
-      break;
+      return;
     } catch (e: any) {
       if (e instanceof ToolError) throw e;
-      stopOffice();
-      if (attempt >= 1)
-        throw new ToolError(
-          'office',
-          'This document could not be converted. It may be damaged or saved in an unusual format.',
-          String(e?.message ?? e),
-        );
+      office?.stop(e);
+      if (attempt < 1) continue;
+      throw e.message === 'timeout'
+        ? new ToolError(
+            'office',
+            'This document took too long to convert. Try splitting it into smaller files.',
+          )
+        : new ToolError(
+            'office',
+            'This document could not be converted. It may be damaged or saved in an unusual format.',
+            String(e?.message ?? e),
+          );
     }
   }
-  idle = setTimeout(stopOffice, 180000);
 }

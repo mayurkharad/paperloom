@@ -55,13 +55,16 @@ export async function paperFormPdf(file: string) {
   return file;
 }
 
-export async function wordFile(file: string) {
+export async function wordFile(file: string, times = 1) {
   const doc = new Document({
     sections: [
       {
         children: [
           new Paragraph({ text: 'Harbour report', heading: HeadingLevel.HEADING_1 }),
-          ...PARAGRAPH.map((t) => new Paragraph({ children: [new TextRun(t)] })),
+          ...Array(times)
+            .fill(PARAGRAPH)
+            .flat()
+            .map((t) => new Paragraph({ children: [new TextRun(t)] })),
         ],
       },
     ],

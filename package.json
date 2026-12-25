@@ -1,7 +1,7 @@
 {
   "name": "paperloom",
   "productName": "Paperloom",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A calm desktop workshop for PDF files. Everything happens on your own computer.",
   "keywords": [
     "pdf",
@@ -29,6 +29,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "postinstall": "node scripts/patch-office.mjs",
     "dev": "electron-vite build && electron .",
     "start": "electron .",
     "build": "electron-vite build",
