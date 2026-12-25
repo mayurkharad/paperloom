@@ -19,5 +19,5 @@ jq -r '"Security score: \(.security_score)/100",
   "Warnings: \(.warning|length)", (.warning[]? | "  - \(.title)")' scan/scorecard.json | tee -a "$GITHUB_STEP_SUMMARY"
 while IFS= read -r t; do echo "::warning title=MobSF::$t"; done < <(jq -r '"score \(.security_score), \(.high|length) serious: \([.high[]?.title]|join("; ")); \(.warning|length) warnings: \([.warning[]?.title]|join("; "))"' scan/scorecard.json)
 echo "--- what the warnings are about"
-jq -r '(.secrets[]? | "secret? \(.)"), (.code_analysis.findings // {} | to_entries[] | "\(.key): \(.value.files // {} | keys | .[:6] | join(", "))")' scan/report.json | cut -c1-300 | head -60 || true
+jq -r '(.secrets[]? | select(test("^[0-9a-f-]{32,64}$") | not) | "secret? \(.)"), (.code_analysis.findings // {} | to_entries[] | "\(.key): \(.value.files // {} | keys | .[:6] | join(", "))")' scan/report.json | cut -c1-300 | head -60 || true
 test "$(jq '.high|length' scan/scorecard.json)" = 0
