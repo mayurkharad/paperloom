@@ -101,3 +101,15 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: security, path: scan }
+
+  # one file to open on a phone, offered only when everything above has passed
+  trial:
+    needs: [phone, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: apks, path: apks }
+      - run: mv apks/paperloom.apk Paperloom-trial.apk
+      - uses: actions/upload-artifact@v7
+        with: { path: Paperloom-trial.apk, archive: false, if-no-files-found: error }

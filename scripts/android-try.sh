@@ -12,11 +12,15 @@ note() { echo "::error title=$1::$2"; failed=1; }
 if [ "$kind" = full ]; then
   adb install -r -g "$apks/debug.apk" && adb install -r -g "$apks/test.apk" || note install "the app could not be installed"
   adb logcat -c
-  timeout 1500 adb shell am instrument -w -r "$app.test/androidx.test.runner.AndroidJUnitRunner" > result.txt 2>&1
-  adb logcat -d -s Paperloom chromium AndroidRuntime cr_AwContents > log.txt
+  # one group after the other, so that a crash in one does not hide the results of the other
+  for group in ScreenTest ToolsTest; do
+    timeout 900 adb shell am instrument -w -r -e class "$app.$group" "$app.test/androidx.test.runner.AndroidJUnitRunner" > part.txt 2>&1
+    grep -qE "^OK \(" part.txt || { failed=1; echo "$group did not finish well"; tail -5 part.txt; }
+    cat part.txt >> result.txt
+  done
+  adb logcat -d -s Paperloom chromium AndroidRuntime cr_AwContents MonitoringInstr TestRunner ActivityManager:E | grep -vE "TestRunner: (started|finished)|E chromium: #|runtime_features|variations_seed|Cannot load system font" > log.txt
   adb pull "/sdcard/Android/data/$app/files/shots/." shots/ || true
   python3 scripts/android-result.py result.txt || failed=1
-  grep -E "^OK \(" result.txt || { failed=1; tail -5 result.txt; }
   if [ $failed = 1 ]; then echo "--- log"; tail -120 log.txt | cut -c1-400; fi
   adb uninstall "$app.test"; adb uninstall "$app"
 fi

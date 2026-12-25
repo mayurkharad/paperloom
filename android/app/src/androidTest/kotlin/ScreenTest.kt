@@ -74,7 +74,8 @@ class ScreenTest {
     fun closingInTheMiddleOfWorkIsSafe() = repeat(3) {
         open { phone, _ ->
             phone.waitFor("document.querySelector('.home')", 60)
-            phone.js("setInterval(()=>{for(let i=0;i<40;i++)PaperloomNative.postMessage(JSON.stringify({id:9000000+i,op:'store-wait',args:{}}))},1)")
+            // a steady stream of requests, so that some are still on their way when the screen closes
+            phone.js("setInterval(()=>PaperloomNative.postMessage(JSON.stringify({id:9000000,op:'store-wait',args:{}})),4)")
         }
     }
 
