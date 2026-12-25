@@ -153,7 +153,7 @@ export function Redact({ c }: { c: Ctx }) {
       setMsg(
         r.length
           ? `${plural(add.length, 'match', 'matches')} marked${add.length < r.length ? ', the rest were already marked' : ''}.`
-          : 'Nothing found. Scanned pages have to be made searchable first.',
+          : 'Nothing found. Scanned pages need OCR first.',
       );
     } catch (e: any) {
       setMsg(e.message);
@@ -165,7 +165,7 @@ export function Redact({ c }: { c: Ctx }) {
     <Frame
       c={c}
       why={!areas.length ? 'Mark what should be removed.' : !sure && 'Tick the box above to confirm.'}
-      verb={areas.length ? `Black out ${plural(areas.length, 'area')}` : undefined}
+      verb={areas.length ? `Redact ${plural(areas.length, 'area')}` : undefined}
       build={() => ({ areas: areas.map(({ page, rect }) => ({ page, rect })), terms: words, color, scrub })}
       foot={
         areas.length > 0 && (
@@ -565,7 +565,7 @@ export function Crop({ c }: { c: Ctx }) {
               </Button>
             )}
             <p className="fhint">
-              Cropping hides the outside of the page. To delete private details, use Black out details.
+              Cropping hides the outside of the page. To delete private details, use Redact PDF.
             </p>
           </>
         )
@@ -835,7 +835,7 @@ export function Forms({ c }: { c: Ctx }) {
                   </Button>
                 )}
                 <Toggle checked={flat} onChange={setFlat} hint="The answers become part of the page.">
-                  Lock the answers
+                  Flatten the form
                 </Toggle>
               </>
             ) : (

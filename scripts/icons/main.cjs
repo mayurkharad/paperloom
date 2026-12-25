@@ -10,12 +10,12 @@ app.commandLine.appendSwitch('force-device-scale-factor', '1');
 const sheet = 'M8 1.5h12.5l8 8V26a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 26V6A4.5 4.5 0 0 1 8 1.5z';
 // three paper strips, and one bright thread that goes over, under and over
 const weave =
-  '<path d="M8 6.5h4v19H8zM14 6.5h4v19h-4zM20 11h4v14.5h-4z" fill="#fff"/><path d="M6 14h6.6v4.5H6zM19.4 14H26v4.5h-6.6z" fill="#f5c842"/><path d="M12.6 14h1.4v4.5h-1.4zM18 14h1.4v4.5H18z" fill="#c99a17"/>';
-const mark = `<path d="${sheet}" fill="#0b4a3b"/>${weave}`;
+  '<path d="M8 6.5h4v19H8zM14 6.5h4v19h-4zM20 11h4v14.5h-4z" fill="#fff"/><path d="M6 14h6.6v4.5H6zM19.4 14H26v4.5h-6.6z" fill="#a9d1f7"/><path d="M12.6 14h1.4v4.5h-1.4zM18 14h1.4v4.5H18z" fill="#6ea6dc"/>';
+const mark = `<path d="${sheet}" fill="#2666ab"/>${weave}`;
 const svg = {
   win: `<svg viewBox="0 0 32 32" width="100%" height="100%">${mark}</svg>`,
-  mac: `<svg viewBox="0 0 1024 1024" width="100%" height="100%"><rect x="100" y="100" width="824" height="824" rx="186" fill="#0b4a3b"/><g transform="translate(80 80) scale(27)">${weave}</g></svg>`,
-  doc: `<svg viewBox="0 0 32 32" width="100%" height="100%"><path d="${sheet}" fill="#fff" stroke="#b3c2bc" stroke-width=".8"/><path d="M8 8h9M8 11.5h12" stroke="#c4d0cb" stroke-width="1.4" stroke-linecap="round"/><path d="M3.5 16h25v8.5h-25z" fill="#0b4a3b"/><path d="M3.5 16h25v1.3h-25z" fill="#f5c842"/><text x="16" y="23.3" font-family="Segoe UI" font-weight="800" font-size="6" fill="#fff" text-anchor="middle">PDF</text></svg>`,
+  mac: `<svg viewBox="0 0 1024 1024" width="100%" height="100%"><rect x="100" y="100" width="824" height="824" rx="186" fill="#2666ab"/><g transform="translate(80 80) scale(27)">${weave}</g></svg>`,
+  doc: `<svg viewBox="0 0 32 32" width="100%" height="100%"><path d="${sheet}" fill="#fff" stroke="#b4c4d5" stroke-width=".8"/><path d="M8 8h9M8 11.5h12" stroke="#c6d3e0" stroke-width="1.4" stroke-linecap="round"/><path d="M3.5 16h25v8.5h-25z" fill="#2666ab"/><path d="M3.5 16h25v1.3h-25z" fill="#a9d1f7"/><text x="16" y="23.3" font-family="Segoe UI" font-weight="800" font-size="6" fill="#fff" text-anchor="middle">PDF</text></svg>`,
 };
 process.on('unhandledRejection', (e) => {
   console.log(e);

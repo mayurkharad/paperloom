@@ -261,7 +261,7 @@ export function ScanTool({ c }: { c: Ctx }) {
       {!shots.length ? (
         <div className="zone">
           <div className="zcard wide">
-            <h1>Scan paper</h1>
+            <h1>Scan to PDF</h1>
             <p>Page edges are found and straightened for you.</p>
             {Sources}
             {busy > 0 && <span className="spin" />}

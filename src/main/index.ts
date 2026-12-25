@@ -144,7 +144,7 @@ else {
 
 function overlayColors() {
   const dark = nativeTheme.shouldUseDarkColors;
-  return { color: dark ? '#0d1311' : '#e3eae7', symbolColor: dark ? '#c9d6d1' : '#2a3a34', height: 43 };
+  return { color: dark ? '#0b1118' : '#dde7f1', symbolColor: dark ? '#c6d3e0' : '#29394a', height: 43 };
 }
 
 function createWindow() {
@@ -158,7 +158,7 @@ function createWindow() {
     minHeight: 600,
     show: false,
     title: 'Paperloom',
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0d1311' : '#e3eae7',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0b1118' : '#dde7f1',
     titleBarStyle: mac ? 'hiddenInset' : 'hidden',
     ...(mac ? { trafficLightPosition: { x: 14, y: 14 } } : { titleBarOverlay: overlayColors() }),
     icon: app.isPackaged ? undefined : path.join(app.getAppPath(), 'build/icon.png'),

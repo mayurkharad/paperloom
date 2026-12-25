@@ -273,7 +273,7 @@ export function DropZone({ tool, pick, add }: { tool: Tool; pick: () => void; ad
           ? 'Excel files'
           : tool.id === 'html-to-pdf'
             ? 'HTML files'
-            : 'pictures';
+            : 'images';
   const [last, setLast] = useState<string[]>([]);
   useEffect(() => {
     const l = pdf ? app.settings.recents.map((r) => r.path).filter((p) => extOf(p) === 'pdf') : [];
@@ -292,13 +292,15 @@ export function DropZone({ tool, pick, add }: { tool: Tool; pick: () => void; ad
           </div>
         </header>
         <button type="button" className="tray" onClick={pick}>
-          <FolderOpen size={26} />
-          <b>Choose {what}</b>
-          <small>You can also drop {tool.multi || !pdf ? 'them' : 'it'} on this window</small>
+          <span className="btn primary big">
+            <FolderOpen size={20} />
+            Select {what}
+          </span>
+          <small>or drop {tool.multi || !pdf ? 'them' : 'it'} here</small>
         </button>
         {last.length > 0 && (
           <section>
-            <h2>Use one you had open</h2>
+            <h2>Recent files</h2>
             <div className="lately">
               {last.map((p) => (
                 <button type="button" key={p} title={p} onClick={() => add([p])}>

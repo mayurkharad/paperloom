@@ -1,4 +1,4 @@
-import type { ToolId } from '../../shared/tools';
+import { TOOLS, type ToolId } from '../../shared/tools';
 
 /** Every tool is drawn as something happening to a sheet of paper. All of them share one ink. */
 const sheet = (x: number, y: number, w: number, h: number, o = 1) => (
@@ -272,26 +272,30 @@ const G: Record<ToolId | 'workflow' | 'view', React.ReactNode> = {
     </>
   ),
 };
+const CAT = new Map<string, string>(TOOLS.map((t) => [t.id, t.cat]));
 export function ToolIcon({ id, size = 40 }: { id: string; size?: number }) {
   return (
-    <span className="ticon" style={{ width: size, height: size }} aria-hidden="true">
+    <span
+      className="ticon"
+      data-cat={id === 'workflow' ? 'flow' : CAT.get(id)}
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
       <svg viewBox="0 0 24 24" width={size * 0.64} height={size * 0.64}>
         {(G as any)[id] ?? G.view}
       </svg>
     </span>
   );
 }
-/** The Paperloom mark: a sheet woven from paper strips, with one bright thread. `plain` is for dark green backgrounds. */
-export const Mark = ({ size = 20, plain }: { size?: number; plain?: boolean }) => (
+/** The Paperloom mark: a sheet woven from paper strips, with one bright thread. */
+export const Mark = ({ size = 20 }: { size?: number }) => (
   <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-    {!plain && (
-      <path
-        d="M8 1.5h12.5l8 8V26a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 26V6A4.5 4.5 0 0 1 8 1.5z"
-        fill="var(--brand)"
-      />
-    )}
+    <path
+      d="M8 1.5h12.5l8 8V26a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 26V6A4.5 4.5 0 0 1 8 1.5z"
+      fill="var(--brand)"
+    />
     <path d="M8 6.5h4v19H8zM14 6.5h4v19h-4zM20 11h4v14.5h-4z" fill="#fff" />
-    <path d="M6 14h6.6v4.5H6zM19.4 14H26v4.5h-6.6z" fill="#f5c842" />
-    <path d="M12.6 14h1.4v4.5h-1.4zM18 14h1.4v4.5H18z" fill="#c99a17" />
+    <path d="M6 14h6.6v4.5H6zM19.4 14H26v4.5h-6.6z" fill="#a9d1f7" />
+    <path d="M12.6 14h1.4v4.5h-1.4zM18 14h1.4v4.5H18z" fill="#6ea6dc" />
   </svg>
 );

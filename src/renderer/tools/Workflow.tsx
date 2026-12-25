@@ -209,7 +209,7 @@ export function WorkflowPage({
         ? app.settings.workflows.map((x) => (x.id === w.id ? w : x))
         : [...app.settings.workflows, w],
     });
-    toast('Routine saved. You’ll find it on Home.');
+    toast('Workflow saved. You’ll find it on Home.');
   };
   const go = () =>
     start(
@@ -249,7 +249,7 @@ export function WorkflowPage({
             <header className="phead">
               <ToolIcon id="workflow" size={38} />
               <div>
-                <h1>Routine</h1>
+                <h1>Workflow</h1>
                 <p>Several steps, one click</p>
               </div>
             </header>
@@ -264,7 +264,7 @@ export function WorkflowPage({
               </Field>
               <Group label="Keep it">
                 <Button icon={<Save size={15} />} disabled={!steps.length || !!order} onClick={save}>
-                  {id ? 'Save changes' : 'Save routine'}
+                  {id ? 'Save changes' : 'Save workflow'}
                 </Button>
                 {id && (
                   <Button
@@ -273,19 +273,19 @@ export function WorkflowPage({
                     onClick={async () => {
                       await app.save({ workflows: app.settings.workflows.filter((w) => w.id !== id) });
                       setId('');
-                      toast('Routine deleted.');
+                      toast('Workflow deleted.');
                     }}
                   >
-                    Delete routine
+                    Delete workflow
                   </Button>
                 )}
               </Group>
-              <p className="fhint">Passwords are never saved with a routine. You type them each time.</p>
+              <p className="fhint">Passwords are never saved with a workflow. You type them each time.</p>
             </div>
             <footer className="pfoot">
               {run.error && <Note kind="bad">{run.error}</Note>}
               <Button kind="primary" className="go" disabled={!!why} onClick={go}>
-                Run routine
+                Run workflow
               </Button>
               <p className="why" aria-live="polite">
                 {why ?? ''}
@@ -294,7 +294,7 @@ export function WorkflowPage({
           </aside>
           <div className="work">
             <div className="flow">
-              <h1>{id ? 'Edit routine' : 'New routine'}</h1>
+              <h1>{id ? 'Edit workflow' : 'New workflow'}</h1>
               <p>Each step hands its result to the next one.</p>
               <ol>
                 {steps.map((s, i) => {
@@ -387,7 +387,7 @@ export function WorkflowPage({
           </div>
         </div>
       </div>
-      {run.phase === 'busy' && <Busy run={run} cancel={cancel} title="Running your routine" />}
+      {run.phase === 'busy' && <Busy run={run} cancel={cancel} title="Running your workflow" />}
       {done && (
         <Done
           tool={null}

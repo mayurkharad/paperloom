@@ -74,7 +74,7 @@ export function SettingsPage() {
           <h2>Text recognition</h2>
           <p>Languages on this computer: {langs.map(ocrName).join(', ') || 'English'}.</p>
           <p className="fhint">
-            Add more from the Make searchable tool. Each is downloaded once and then works offline.
+            Add more from the OCR PDF tool. Each is downloaded once and then works offline.
           </p>
         </section>
         <section>

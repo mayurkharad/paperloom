@@ -29,7 +29,7 @@ async function use(tool: string, files: string[]) {
   }, files);
   const before = new Set(fs.readdirSync(at('saved')));
   await current()
-    .getByRole('button', { name: /^Choose / })
+    .getByRole('button', { name: /^(Choose|Select) / })
     .first()
     .click();
   await current().locator('.go:not([disabled])').click();

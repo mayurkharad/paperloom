@@ -208,7 +208,7 @@ const HINT: Partial<Record<Mode, string>> = {
   tick: 'Click where it should go.',
   cross: 'Click where it should go.',
   dot: 'Click where it should go.',
-  white: 'Drag over what you want to cover. To delete private details for good, use Black out details.',
+  white: 'Drag over what you want to cover. To delete private details for good, use Redact PDF.',
 };
 const MARKS = ['#f5d547', '#8fe3a8', '#8fd0f5', '#f7a8c4', '#f7b267', '#c9b3f5'];
 

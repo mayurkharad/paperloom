@@ -66,7 +66,7 @@ export function App() {
     const t: Tab = {
       id: uid(),
       kind: 'tool',
-      title: tool === 'workflow' ? 'Routine' : toolById(tool).name,
+      title: tool === 'workflow' ? 'Workflow' : toolById(tool).name,
       tool,
       files,
       extra,
