@@ -1,0 +1,72 @@
+appId: app.paperloom.desktop
+productName: Paperloom
+copyright: Free software under the GNU AGPL 3.0
+directories: { output: dist, buildResources: build }
+electronLanguages: [en-US]
+compression: normal
+npmRebuild: false
+files:
+  - out/**
+  - package.json
+  - '!**/*.{md,map,d.ts,d.mts,d.cts}'
+  - '!node_modules/tesseract.js-core/*.wasm.js'
+  - '!node_modules/tesseract.js-core/*-lstm.{js,wasm}'
+  - '!node_modules/tesseract.js/dist/**'
+  - '!node_modules/@tesseract.js-data/**'
+  - '!node_modules/libheif-js/libheif/**'
+asar: true
+asarUnpack:
+  - node_modules/**
+extraResources:
+  - {
+      from: node_modules/@matbee/libreoffice-converter,
+      to: soffice,
+      filter:
+        [
+          package.json,
+          README.md,
+          dist/subprocess.worker.cjs,
+          'wasm/*',
+          '!wasm/soffice.js',
+          '!wasm/soffice.worker.js',
+        ],
+    }
+  - {
+      from: node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz,
+      to: ocr/eng.traineddata.gz,
+    }
+  - { from: LICENSE, to: LICENSE.txt }
+  - { from: THIRD-PARTY.md, to: THIRD-PARTY.txt }
+fileAssociations:
+  - {
+      ext: pdf,
+      name: Paperloom PDF,
+      description: PDF document,
+      icon: document,
+      role: Editor,
+      mimeType: application/pdf,
+    }
+win:
+  target: [{ target: nsis, arch: x64 }]
+  icon: build/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Paperloom
+  include: build/installer.nsh
+  artifactName: Paperloom-Setup-${version}.${ext}
+mac:
+  target: [dmg]
+  icon: build/icon.icns
+  category: public.app-category.productivity
+  identity: '-'
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  artifactName: Paperloom-${version}-${arch}.${ext}
+  extendInfo:
+    NSCameraUsageDescription: Paperloom uses the camera to scan paper pages into a PDF.
+    NSLocalNetworkUsageDescription: Paperloom receives the pages you photograph with your phone.

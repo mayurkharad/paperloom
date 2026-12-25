@@ -1,0 +1,92 @@
+{
+  "name": "paperloom",
+  "productName": "Paperloom",
+  "version": "1.0.0",
+  "description": "A calm desktop workshop for PDF files. Everything happens on your own computer.",
+  "keywords": [
+    "pdf",
+    "pdf-editor",
+    "pdf-viewer",
+    "electron",
+    "offline",
+    "ocr",
+    "desktop-app"
+  ],
+  "author": "mayurkharad",
+  "license": "AGPL-3.0-or-later",
+  "homepage": "https://github.com/mayurkharad/paperloom",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mayurkharad/paperloom.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mayurkharad/paperloom/issues"
+  },
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "electron-vite build && electron .",
+    "start": "electron .",
+    "build": "electron-vite build",
+    "check": "tsc --noEmit && prettier --check .",
+    "format": "prettier --write .",
+    "test": "node --test tests/engine.test.ts",
+    "test:app": "electron-vite build && node --test tests/app.test.ts",
+    "icons": "electron scripts/icons",
+    "dist:win": "electron-vite build && electron-builder --win --publish never",
+    "dist:mac": "electron-vite build && electron-builder --mac --publish never"
+  },
+  "dependencies": {
+    "@browsermt/bergamot-translator": "0.4.9",
+    "@neslinesli93/qpdf-wasm": "0.3.1",
+    "@okathira/ghostpdl-wasm": "1.1.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "libheif-js": "1.23.7",
+    "mupdf": "1.28.6",
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource-variable/instrument-sans": "5.3.1",
+    "@fontsource/caveat": "5.3.1",
+    "@fontsource/dancing-script": "5.3.1",
+    "@fontsource/homemade-apple": "5.3.1",
+    "@fontsource/sacramento": "5.3.1",
+    "@matbee/libreoffice-converter": "2.7.2",
+    "@pdf-lib/fontkit": "1.1.1",
+    "@types/node": "26.6.12",
+    "@types/node-forge": "1.3.14",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "diff": "10.0.1",
+    "docx": "9.21.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "exceljs": "4.4.0",
+    "jszip": "3.10.2",
+    "lucide-react": "1.96.0",
+    "node-forge": "1.4.5",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "playwright-core": "1.66.1",
+    "pptxgenjs": "4.0.1",
+    "prettier": "3.10.3",
+    "qrcode": "1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.6"
+  },
+  "overrides": {
+    "pptxgenjs": {
+      "image-size": "2.4.0"
+    }
+  }
+}
