@@ -1,4 +1,7 @@
-/** The real app, clicked like a person would. Run with: npm run test:app (builds first) */
+/**
+ * The real app, clicked like a person would. Run with: npm run test:app (builds first)
+ * Set PAPERLOOM_EXE to a packaged app to test that instead.
+ */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -8,6 +11,7 @@ import { _electron, type ElectronApplication, type Page } from 'playwright-core'
 import { run } from '../src/engine/index.ts';
 import { textPdf, wordFile, workspace } from './fixtures.ts';
 
+const packaged = process.env.PAPERLOOM_EXE;
 const at = workspace();
 const pages = async (file: string) => (await run('info', { path: file }, () => {})).pages;
 let app: ElectronApplication;
@@ -42,8 +46,8 @@ describe('app', () => {
     const settings = { theme: 'light', saveMode: 'folder', saveFolder: at('saved') };
     fs.writeFileSync(at('user/settings.json'), JSON.stringify(settings));
     app = await _electron.launch({
-      executablePath: createRequire(import.meta.url)('electron') as string,
-      args: ['.', await textPdf(at('ledger.pdf'), 3)],
+      executablePath: packaged ?? (createRequire(import.meta.url)('electron') as string),
+      args: [...(packaged ? [] : ['.']), await textPdf(at('ledger.pdf'), 3)],
       env: { ...process.env, PAPERLOOM_USERDATA: at('user'), PAPERLOOM_HIDDEN: '1' } as Record<
         string,
         string
