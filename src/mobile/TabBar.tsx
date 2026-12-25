@@ -12,7 +12,7 @@ export function TabBar({ tabs, active, show, close, back, openSettings }: BarPro
   const cur = tabs.find((t) => t.id === active)!;
   const open = tabs.filter((t) => t.kind === 'doc' || t.kind === 'tool');
   return (
-    <nav className="bar" aria-label="Navigation">
+    <nav className="topbar" aria-label="Navigation">
       {cur.kind === 'home' ? (
         <>
           <Mark size={28} />

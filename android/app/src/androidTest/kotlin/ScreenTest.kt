@@ -37,7 +37,10 @@ class ScreenTest {
 
     private fun open(intent: Intent? = null, job: (Phone, ActivityScenario<MainActivity>) -> Unit) {
         val s = if (intent == null) ActivityScenario.launch(MainActivity::class.java) else ActivityScenario.launch(intent)
-        s.use { job(Phone(it), it) }
+        s.use {
+            val phone = Phone(it)
+            phone.watched("screen") { job(phone, it) }
+        }
     }
 
     private fun ours(action: String) = Intent(action).setClass(app, MainActivity::class.java)
@@ -48,6 +51,8 @@ class ScreenTest {
         open(ours(Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf")) { phone, _ ->
             phone.waitFor("document.querySelector('.pdfViewer .textLayer span')", 60)
             assertEquals(800, phone.js("document.querySelectorAll('.pdfViewer .page').length"))
+            // an A4 page is taller than it is wide, also in an older web view
+            assertEquals(true, phone.js("(r=>r.width>250&&r.height>r.width*1.3)(document.querySelector('.pdfViewer .page').getBoundingClientRect())"))
             phone.picture("2-viewer")
             phone.js("document.querySelectorAll('.pdfViewer .page')[799].scrollIntoView()")
             phone.waitFor("document.querySelectorAll('.pdfViewer .page')[799].querySelector('.textLayer span')", 30)
@@ -117,6 +122,8 @@ class ScreenTest {
         phone.picture("5-dark")
         s.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
         phone.waitFor("innerWidth>innerHeight")
+        android.os.SystemClock.sleep(1500)
+        phone.onScreen { assertEquals(it.root.width - it.root.paddingLeft - it.root.paddingRight, it.web!!.width) }
         phone.picture("6-landscape")
         phone.js("window.paperloom.call('settings',{theme:'system'})")
         s.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }

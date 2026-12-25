@@ -47,6 +47,27 @@ function inner(Module, importScripts, location) {${code}
 ;return { Module };}`;
   },
 });
+/**
+ * PDF.js sizes pages with the CSS function round(), which web views before version 125 don't know. Without it
+ * every page is a thin line, so those get the plain size instead.
+ */
+const plainSizes: Plugin = {
+  name: 'plain-sizes',
+  transform(code, id) {
+    if (!id.includes('pdfjs-dist/legacy/build/pdf.mjs')) return;
+    let n = 0;
+    const out = code.replace(
+      /`round\(down, (var\(--total-scale-factor\) \* \$\{page(?:Width|Height)\}px), var\(--scale-round-[xy]\)\)`/g,
+      (whole, size) => {
+        n++;
+        return `(CSS.supports('width', 'round(down, 1px, 1px)') ? ${whole} : \`calc(${size})\`)`;
+      },
+    );
+    if (n !== 2)
+      this.error('PDF.js sizes its pages differently now: look at plainSizes in vite.mobile.config.ts');
+    return { code: out, map: null };
+  },
+};
 const extraFiles: Plugin = {
   name: 'extra-files',
   closeBundle() {
@@ -65,7 +86,7 @@ export default defineConfig({
   root: 'src/mobile',
   define: { __PHONE__: true },
   base: '/',
-  plugins: [swap(), react(), extraFiles],
+  plugins: [swap(), plainSizes, react(), extraFiles],
   resolve: {
     alias: [
       // the version of PDF.js for browsers that are not brand new

@@ -19,7 +19,7 @@ const snap = async (name: string) => {
   await page.screenshot({ path: path.join(out, `${theme === 'dark' ? 'd-' : ''}${name}.png`) });
 };
 const current = () => page.locator('.stack > .page:not([hidden])');
-const back = () => page.locator('.bar').getByRole('button', { name: 'Back' }).click();
+const back = () => page.locator('.topbar').getByRole('button', { name: 'Back' }).click();
 const tool = async (id: string, files: string[]) => {
   await page.locator(`.home [data-tool="${id}"]`).first().click();
   if (!files.length) return;

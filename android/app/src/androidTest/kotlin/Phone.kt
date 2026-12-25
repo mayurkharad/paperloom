@@ -49,7 +49,7 @@ class Phone(private val scenario: ActivityScenario<MainActivity>) {
             if (evaluate("!!($condition)") == true) return
             SystemClock.sleep(120)
         }
-        throw AssertionError("still not true: $condition. The page shows: ${evaluate("document.body.innerText.slice(0,300)")}")
+        throw AssertionError("still not true: $condition. ${evaluate(STATE)} The page shows: ${evaluate("document.body.innerText.slice(0,200)")}")
     }
 
     /** Copy the test documents into the app and load the checks. */
@@ -77,5 +77,25 @@ class Phone(private val scenario: ActivityScenario<MainActivity>) {
         File(dir, "$name.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** Runs a test and, if it fails, keeps a picture of the screen at that moment. */
+    fun <T> watched(name: String, test: () -> T): T = try {
+        test()
+    } catch (e: Throwable) {
+        runCatching { picture("failed-$name") }
+        throw e
+    }
+
     fun texts(code: String): List<String> = (js(code) as JSONArray).let { a -> List(a.length()) { a.getString(it) } }
+
+    private companion object {
+        /** What a document on screen is doing, for the message of a failed test. */
+        const val STATE = """JSON.stringify((()=>{
+            const pages=[...document.querySelectorAll('.pdfViewer .page')],box=pages[0]?.closest('.pdfViewer').parentElement;
+            return {seen:document.visibilityState,focus:document.hasFocus(),web:navigator.userAgent.match(/Chrome.(\d+)/)?.[1],
+              top:box?.scrollTop,high:box?.scrollHeight,view:box?.clientHeight,
+              drawn:pages.flatMap((p,i)=>p.querySelector('canvas')?[i+1]:[]).join(' '),
+              text:pages.flatMap((p,i)=>p.querySelector('.textLayer span')?[i+1]:[]).join(' '),
+              last:pages.at(-1)?.innerHTML.slice(0,160)};
+        })())"""
+    }
 }
