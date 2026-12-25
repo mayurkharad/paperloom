@@ -2,12 +2,13 @@
   "name": "paperloom",
   "productName": "Paperloom",
   "version": "1.0.1",
-  "description": "A calm desktop workshop for PDF files. Everything happens on your own computer.",
+  "description": "Every PDF tool, on your own device. For Windows, Mac and Android.",
   "keywords": [
     "pdf",
     "pdf-editor",
     "pdf-viewer",
     "electron",
+    "android",
     "offline",
     "ocr",
     "desktop-app"
@@ -91,6 +92,11 @@
     "vite": "8.4.6"
   },
   "overrides": {
+    "tar": "8.2.1",
+    "exceljs": {
+      "unzipper": "0.12.5",
+      "uuid": "11.1.1"
+    },
     "pptxgenjs": {
       "image-size": "2.4.0"
     }

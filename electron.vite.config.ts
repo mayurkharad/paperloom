@@ -12,8 +12,17 @@ const viewerFiles = {
   },
 };
 
+/** ExcelJS brings a program for unpacking files. Paperloom only writes Excel files, so it stays out of the app. */
+const leaveOut = {
+  name: 'leave-out',
+  enforce: 'pre' as const,
+  resolveId: (id: string) => (id === 'unzipper' ? '\0left-out' : undefined),
+  load: (id: string) => (id === '\0left-out' ? 'export default {}' : undefined),
+};
+
 export default defineConfig({
   main: {
+    plugins: [leaveOut],
     build: {
       target: 'node24',
       rollupOptions: {
