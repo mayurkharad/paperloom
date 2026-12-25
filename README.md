@@ -4,39 +4,41 @@
 
 # Paperloom
 
-**A calm desktop workshop for PDF files.**<br>
-Read, edit, sign, convert, scan and protect documents on your own computer, without uploading them.
+**Every PDF tool, on your own device.**<br>
+View, edit, sign, convert, scan and protect PDFs on Windows, Mac and Android, without uploading them.
 
 [![Build](https://github.com/mayurkharad/paperloom/actions/workflows/build.yml/badge.svg)](https://github.com/mayurkharad/paperloom/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/mayurkharad/paperloom?color=0f5a48)](https://github.com/mayurkharad/paperloom/releases/latest)
-[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-0f5a48)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/mayurkharad/paperloom?color=2666ab)](https://github.com/mayurkharad/paperloom/releases/latest)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-2666ab)](LICENSE)
 
 [**Download**](https://github.com/mayurkharad/paperloom/releases/latest) · [What it does](#what-it-does) · [Privacy](#privacy) · [Build it yourself](#build-it-yourself)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
-  <img src="docs/images/home.png" width="880" alt="The Paperloom home screen: recent documents on a dark green desk, with every tool listed below">
+  <img src="docs/images/home.png" width="880" alt="The Paperloom home screen: search and recent files at the top, and a tile for every tool below">
 </picture>
 
 </div>
 
 ## Why Paperloom
 
-Most PDF chores are small: join two files, fix a date, sign a page, send something smaller. They should not need an account, a monthly plan or a stranger's server. Paperloom opens like any other program, keeps several documents open in tabs, and does the work right where your files already are.
+Most PDF chores are small: join two files, fix a date, sign a page, send something smaller. They should not need an account, a monthly plan or a stranger's server. Paperloom opens like any other app, keeps several documents open at once, and does the work right where your files already are.
 
 ## What it does
 
-|                     |                                                                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Read**            | Several PDFs in tabs, page thumbnails, contents, search, two-page view, dark pages, printing                                               |
-| **Pages**           | Combine, split, rearrange, pick out, delete, turn, trim margins                                                                            |
-| **Write and mark**  | Rewrite text in place, draw, highlight, add pictures, sign by hand or with a certificate, fill in and build forms, number pages, watermark |
-| **Make a PDF from** | Word, PowerPoint, Excel, pictures (including iPhone photos), web pages, paper scanned with your phone or webcam                            |
-| **Turn a PDF into** | Word, PowerPoint, Excel, pictures, Markdown, an archive copy (PDF/A)                                                                       |
-| **Tidy up**         | Make files smaller, make scans searchable, repair damaged files                                                                            |
-| **Keep private**    | Add or remove a password, black out details for good                                                                                       |
-| **Read closely**    | Compare two versions, summarize, translate                                                                                                 |
-| **Routines**        | Save several steps as one and run them on a whole pile of files                                                                            |
+|                      |                                                                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **View**             | Several PDFs at once, page thumbnails, contents, search, two-page view, dark pages, printing                                            |
+| **Organize**         | Merge, split, organize, extract, remove and rotate pages, crop                                                                          |
+| **Optimize**         | Compress, repair, OCR                                                                                                                   |
+| **Convert to PDF**   | Word, PowerPoint, Excel, images (including iPhone photos), HTML, paper scanned with your camera                                         |
+| **Convert from PDF** | Word, PowerPoint, Excel, images, Markdown, PDF/A                                                                                        |
+| **Edit**             | Change text in place, draw, highlight, add images, sign by hand or with a certificate, fill in and build forms, page numbers, watermark |
+| **Security**         | Protect, unlock, redact                                                                                                                 |
+| **Insights**         | Compare, summarize, translate                                                                                                           |
+| **Workflows**        | Save several steps as one and run them on many files                                                                                    |
+
+The Android app has the same tools except Word, PowerPoint and Excel to PDF, which need an Office engine too large for a phone.
 
 <table>
   <tr>
@@ -44,14 +46,14 @@ Most PDF chores are small: join two files, fix a date, sign a page, send somethi
     <td width="50%"><img src="docs/images/compare.png" alt="Two versions of an agreement side by side with the changed words listed"></td>
   </tr>
   <tr>
-    <td><b>Read.</b> Every document gets its own tab.</td>
-    <td><b>Compare versions.</b> See exactly which words changed.</td>
+    <td><b>View.</b> Every document gets its own tab.</td>
+    <td><b>Compare PDF.</b> See exactly which words changed.</td>
   </tr>
 </table>
 
 <img src="docs/images/redact.png" alt="Email address, phone number and bank account found and marked in an agreement">
 
-**Black out details.** Paperloom finds email addresses, phone, card and account numbers for you. The words are deleted from the new file, not hidden under a black box.
+**Redact PDF.** Paperloom finds email addresses, phone, card and account numbers for you. The words are deleted from the new file, not hidden under a black box.
 
 ## Install
 
@@ -61,16 +63,18 @@ Get the latest version from the [releases page](https://github.com/mayurkharad/p
 
 **Mac with Apple silicon.** Open the `.dmg` and drag Paperloom to Applications. The first time, macOS will refuse to open it because the app is not notarized. Go to _System Settings → Privacy & Security_ and choose _Open Anyway_.
 
-To make Paperloom your PDF reader, open its settings and follow _Open PDFs with Paperloom_.
+**Android 10 and newer.** The Android app is being prepared for Google Play. Until then you can [build it yourself](#android).
+
+To make Paperloom your PDF reader on a computer, open its settings and follow _Open PDFs with Paperloom_.
 
 ## Privacy
 
-Your documents are opened, changed and saved on your computer. There is no account, no tracking and no upload. Paperloom goes online only when you ask for something that needs it:
+Your documents are opened, changed and saved on your own device. There is no account, no tracking and no upload. The full [privacy policy](PRIVACY.md) is short. Paperloom goes online only when you ask for something that needs it:
 
 - A text recognition or translation **language** is downloaded once, the first time you pick it.
-- **Web page to PDF** loads the address you type.
+- **HTML to PDF** loads the address you type.
 - **Scanning with your phone** sends the photos straight to your computer over your own Wi-Fi.
-- **Ask Claude** is optional and off until you add your own Anthropic key. It sends the text of the document you ask about to Anthropic.
+- **Ask Claude**, on computers only, is optional and off until you add your own Anthropic key. It sends the text of the document you ask about to Anthropic.
 
 ## Good to know
 
@@ -102,6 +106,18 @@ On Windows, keep the project in a folder with a short path. The installer tool f
 
 To publish a new version, change `version` in `package.json`, write `docs/releases/v<version>.md`, and run the **Build** workflow on GitHub with the release box ticked. It tests and packages the app on Windows and macOS, then puts both downloads on the releases page.
 
+### Android
+
+The phone app shows the same screens and runs the same engine inside Android's own web view, so it needs no native libraries. You need [Android Studio](https://developer.android.com/studio), or a JDK 17 or newer with Gradle 9.6 and the Android SDK.
+
+```sh
+npm run build:android
+cd android
+gradle assembleDebug
+```
+
+`npm run test:mobile` tries the phone version in a phone-sized browser window. The **Android** workflow on GitHub builds the app, runs every tool on Android 15 and 16, and scans the finished app with [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF).
+
 ### How it fits together
 
 ```
@@ -109,8 +125,10 @@ src/engine     works on PDF files, in a process of its own
 src/main       windows, printing, Office files, phone scanning, the job runner
 src/preload    the narrow bridge between the two sides
 src/renderer   everything you see, in React
+src/mobile     what is different on a phone
+android        the Android app around it: files, sharing, printing, key store
 src/shared     the list of tools and the types they share
-tests          engine checks, and a run through the real app
+tests          engine checks, and a run through the real apps
 ```
 
 The heavy lifting is done by excellent free software: [MuPDF](https://mupdf.com), [LibreOffice](https://www.libreoffice.org), [Ghostscript](https://www.ghostscript.com), [qpdf](https://qpdf.org), [Tesseract](https://github.com/tesseract-ocr/tesseract), [PDF.js](https://mozilla.github.io/pdf.js/) and [Bergamot](https://browser.mt), most of it compiled to WebAssembly. The full list is in [THIRD-PARTY.md](THIRD-PARTY.md).

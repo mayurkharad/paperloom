@@ -184,7 +184,7 @@ export class Phone {
     fs.createReadStream(file, { start: from, end: to }).pipe(r);
   }
 
-  async start(size = { width: 412, height: 860 }, dark = false) {
+  async start(size = { width: 412, height: 860 }, dark = false, sharp = 2) {
     this.server = http.createServer((q, r) => void this.answer(q, r).catch(() => r.destroy()));
     await new Promise<void>((ok) => this.server.listen(0, '127.0.0.1', ok));
     const { port } = this.server.address() as any;
@@ -193,7 +193,7 @@ export class Phone {
       .catch(() => chromium.launch({ channel: 'msedge' }));
     this.context = await this.browser.newContext({
       viewport: size,
-      deviceScaleFactor: 2,
+      deviceScaleFactor: sharp,
       hasTouch: true,
       isMobile: true,
       colorScheme: dark ? 'dark' : 'light',
