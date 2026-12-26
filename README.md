@@ -63,7 +63,7 @@ Get the latest version from the [releases page](https://github.com/mayurkharad/p
 
 **Mac with Apple silicon.** Open the `.dmg` and drag Paperloom to Applications. The first time, macOS will refuse to open it because the app is not notarized. Go to _System Settings → Privacy & Security_ and choose _Open Anyway_.
 
-**Android 10 and newer.** The Android app is being prepared for Google Play. Until then you can [build it yourself](#android).
+**Android 10 and newer.** Open `Paperloom-….apk` on your phone. If Android asks, allow your browser or file app to install apps. A Google Play version is being prepared. Google will sign that one, so to move to it you will need to uninstall this one first.
 
 To make Paperloom your PDF reader on a computer, open its settings and follow _Open PDFs with Paperloom_.
 
@@ -116,7 +116,11 @@ cd android
 gradle assembleDebug
 ```
 
-`npm run test:mobile` tries the phone version in a phone-sized browser window. The **Android** workflow on GitHub builds the app, runs every tool on Android 10, 15 and 16, and scans the finished app with [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF).
+`npm run test:mobile` tries the phone version in a phone-sized browser window. The **Android** workflow on GitHub builds the app, runs every tool on Android 10, 15 and 16, and scans the finished app with [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF). The `.apk` in the releases is the one built and tested there, signed afterwards with the publisher's key. Its certificate has this SHA-256 fingerprint:
+
+```
+EE:EA:3C:B4:DD:FE:F1:58:E3:FC:5E:48:7C:1A:10:FC:09:FE:BA:AD:AC:32:BF:12:E3:E1:B2:71:32:EE:33:FC
+```
 
 ### How it fits together
 
